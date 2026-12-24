@@ -85,7 +85,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     loading = false,
                     availablePacks = packs,
                     selectedPack = selected,
-                    statusMessage = "Could not load $selected",
+                    statusMessage = "无法加载$selected",
                 )
                 return@launch
             }
@@ -208,7 +208,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val mappings = _state.value.iconPack?.mappings.orEmpty()
         viewModelScope.launch {
             val ctx = getApplication<Application>()
-            _state.value = _state.value.copy(statusMessage = "Building icons…")
+            _state.value = _state.value.copy(statusMessage = "正在生成图标…")
             val assignments = dao.getAll().filter { it.iconPackPackage == pack }
             val count = withContext(Dispatchers.IO) {
                 val bytes = IconsBuilder(ctx, pack).build(assignments, if (universal) mappings else emptyMap())
@@ -219,7 +219,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 edits.set("icons.pack", "true")
                 assignments.count { it.source != AssignmentSource.SKIP }
             }
-            _state.value = _state.value.copy(statusMessage = "Added $count icons to the theme")
+            _state.value = _state.value.copy(statusMessage = "已向主题添加 $count 个图标")
             onDone()
         }
     }

@@ -94,22 +94,22 @@ fun IconPickerScreen(
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopAppBar(
-            title = { Text("Icon for $appLabel", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text("$appLabel 的图标", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") } },
         )
         OutlinedTextField(
             query, { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("Search ${all.size} icons in ${pack.label}") },
+            placeholder = { Text("搜索 ${pack.label} 中的 ${all.size} 个图标") },
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
-            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "Clear") } },
+            trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "清除") } },
             singleLine = true,
         )
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                Text("From gallery")
+                Text("从图库选择")
             }
-            OutlinedButton(onClick = onPackPicker) { Text("Pack's own picker") }
+            OutlinedButton(onClick = onPackPicker) { Text("图标包自带选择器") }
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(76.dp),
@@ -119,12 +119,12 @@ fun IconPickerScreen(
             modifier = Modifier.weight(1f),
         ) {
             if (q.isEmpty() && suggested.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionLabel("Suggested for $appLabel") }
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionLabel("为 $appLabel 推荐") }
                 items(suggested, key = { "s:$it" }) { name -> IconCell(pack.packageName, name) { pick(ctx, pack, name)?.let(onPicked) } }
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionLabel("All icons") }
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionLabel("全部图标") }
             }
             if (all.isNotEmpty() && shown.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionLabel("No icons match “$query”") }
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionLabel("没有与“$query”匹配的图标") }
             }
             items(shown, key = { it }) { name -> IconCell(pack.packageName, name) { pick(ctx, pack, name)?.let(onPicked) } }
         }

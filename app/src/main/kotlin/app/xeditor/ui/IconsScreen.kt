@@ -125,32 +125,32 @@ fun IconsScreen(
             CenterAlignedTopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                     }
                 },
                 title = {
                     Text(
-                        "App icons",
+                        "应用图标",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
                 actions = {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Menu")
+                        Icon(Icons.Default.MoreVert, contentDescription = "菜单")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Include apps that aren't installed") },
+                            text = { Text("包含未安装的应用") },
                             trailingIcon = { androidx.compose.material3.Checkbox(checked = universal, onCheckedChange = null) },
                             onClick = { universal = !universal },
                         )
                         DropdownMenuItem(
-                            text = { Text("Reset all assignments for this pack") },
+                            text = { Text("重置此图标包的全部分配") },
                             onClick = { menuOpen = false; vm.clearAssignmentsForCurrentPack() },
                         )
                         DropdownMenuItem(
-                            text = { Text("Reload") },
+                            text = { Text("重新加载") },
                             onClick = { menuOpen = false; vm.reload() },
                         )
                     }
@@ -162,7 +162,7 @@ fun IconsScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                text = { Text("Use in theme") },
+                text = { Text("在主题中使用") },
                 icon = { Icon(Icons.Default.Check, contentDescription = null) },
                 onClick = { vm.useInTheme(universal, onDone) },
                 expanded = state.iconPack != null,
@@ -193,11 +193,11 @@ fun IconsScreen(
                 Spacer(Modifier.height(8.dp))
             }
             when {
-                state.loading -> CenteredText("Loading…")
+                state.loading -> CenteredText("正在加载…")
                 state.noPacksInstalled -> CenteredText(
-                    "No icon packs detected. Install one (e.g., Arcticons) and reopen.",
+                    "未检测到图标包。请安装一个（例如 Arcticons），然后重新打开。",
                 )
-                state.iconPack == null -> CenteredText("Could not load icon pack.")
+                state.iconPack == null -> CenteredText("无法加载图标包。")
                 else -> {
                     SummaryRow(state)
                     LazyColumn(
@@ -242,7 +242,7 @@ private fun PackHeader(state: UiState, onSelect: (String) -> Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Icon pack",
+                    "图标包",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                 )
@@ -255,11 +255,11 @@ private fun PackHeader(state: UiState, onSelect: (String) -> Unit) {
                 )
             }
             Box {
-                FilledTonalButton(onClick = { open = true }) { Text("Change") }
+                FilledTonalButton(onClick = { open = true }) { Text("更换") }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     if (state.availablePacks.isEmpty()) {
                         DropdownMenuItem(
-                            text = { Text("No packs found") },
+                            text = { Text("未找到图标包") },
                             onClick = { open = false },
                             enabled = false,
                         )
@@ -297,13 +297,13 @@ private fun SummaryRow(state: UiState) {
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SummaryPill(counts[RowStatus.UNMATCHED] ?: 0, "unmatched", statusColor(RowStatus.UNMATCHED))
+        SummaryPill(counts[RowStatus.UNMATCHED] ?: 0, "未匹配", statusColor(RowStatus.UNMATCHED))
         SummaryPill(
             (counts[RowStatus.MATCHED] ?: 0) + (counts[RowStatus.MANUAL] ?: 0),
-            "themed",
+            "已套用",
             statusColor(RowStatus.MATCHED),
         )
-        SummaryPill(counts[RowStatus.SKIPPED] ?: 0, "skipped", statusColor(RowStatus.SKIPPED))
+        SummaryPill(counts[RowStatus.SKIPPED] ?: 0, "已跳过", statusColor(RowStatus.SKIPPED))
     }
 }
 
@@ -388,7 +388,7 @@ private fun AppRowCard(
                             shape = RoundedCornerShape(6.dp),
                         ) {
                             Text(
-                                "share",
+                                "分享",
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -408,10 +408,10 @@ private fun AppRowCard(
 @Composable
 private fun StatusLine(row: AppRow) {
     val (icon: ImageVector, text: String) = when (row.status) {
-        RowStatus.UNMATCHED -> Icons.Outlined.HelpOutline to "no match"
-        RowStatus.MATCHED -> Icons.Outlined.AutoAwesome to (row.assignment?.drawable ?: "auto")
-        RowStatus.MANUAL -> Icons.Outlined.Brush to "custom icon"
-        RowStatus.SKIPPED -> Icons.Outlined.VisibilityOff to "skipped"
+        RowStatus.UNMATCHED -> Icons.Outlined.HelpOutline to "无匹配"
+        RowStatus.MATCHED -> Icons.Outlined.AutoAwesome to (row.assignment?.drawable ?: "自动")
+        RowStatus.MANUAL -> Icons.Outlined.Brush to "自定义图标"
+        RowStatus.SKIPPED -> Icons.Outlined.VisibilityOff to "已跳过"
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
@@ -438,11 +438,11 @@ private fun RowActions(
     onReset: () -> Unit,
 ) {
     when (status) {
-        RowStatus.UNMATCHED -> TextButton(onClick = onPick) { Text("Pick") }
-        RowStatus.MANUAL, RowStatus.SKIPPED -> TextButton(onClick = onReset) { Text("Reset") }
+        RowStatus.UNMATCHED -> TextButton(onClick = onPick) { Text("选择") }
+        RowStatus.MANUAL, RowStatus.SKIPPED -> TextButton(onClick = onReset) { Text("重置") }
         RowStatus.MATCHED -> Row {
-            TextButton(onClick = onPick) { Text("Pick") }
-            TextButton(onClick = onSkip) { Text("Skip") }
+            TextButton(onClick = onPick) { Text("选择") }
+            TextButton(onClick = onSkip) { Text("跳过") }
         }
     }
 }
