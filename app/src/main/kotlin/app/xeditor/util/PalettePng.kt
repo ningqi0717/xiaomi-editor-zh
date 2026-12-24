@@ -142,4 +142,4 @@ object PalettePng {
 }
 
 /** Colour-count choices shown in the UI; 0 = keep full colour. */
-val COLOR_CHOICES = listOf(0 to "Full colour", 256 to "256 colours", 128 to "128 colours", 64 to "64 colours")
+val COLOR_CHOICES = listOf(0 to "全彩色", 256 to "256 色", 128 to "128 色", 64 to "64 色")

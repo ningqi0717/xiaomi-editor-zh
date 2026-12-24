@@ -79,7 +79,7 @@ class EditsStore(context: Context) {
 
     fun applyPreset(name: String) {
         val src = File(presetsDir, name)
-        if (!src.isDirectory) error("That preset could not be read and was removed")
+        if (!src.isDirectory) error("无法读取该预设，已将其移除")
         root.deleteRecursively()
         src.copyRecursively(root, overwrite = true)
     }
@@ -92,19 +92,19 @@ class EditsStore(context: Context) {
 /** Key prefixes that make up each resettable surface, with a readable name. */
 object EditSurfaces {
     val all: List<Pair<String, List<String>>> = listOf(
-        "Theme palette" to listOf("palette."),
-        "System colours" to listOf("sys."),
-        "Volume dialog" to listOf("vol."),
-        "Navigation bar" to listOf("nav."),
-        "Launcher" to listOf("home.", "grid."),
-        "Notifications panel" to listOf("notif.", "toggle."),
-        "Recents background" to listOf("recents."),
-        "Apps" to listOf("app."),
-        "Fingerprint" to listOf("finger."),
-        "Hidden elements" to listOf("hide."),
-        "App icons" to listOf("icons."),
-        "Status bar" to listOf("status."),
-        "Advanced" to listOf("adv."),
+        "主题调色板" to listOf("palette."),
+        "系统颜色" to listOf("sys."),
+        "音量面板" to listOf("vol."),
+        "导航栏" to listOf("nav."),
+        "桌面" to listOf("home.", "grid."),
+        "通知栏" to listOf("notif.", "toggle."),
+        "最近任务背景" to listOf("recents."),
+        "应用" to listOf("app."),
+        "指纹" to listOf("finger."),
+        "隐藏元素" to listOf("hide."),
+        "应用图标" to listOf("icons."),
+        "状态栏" to listOf("status."),
+        "高级" to listOf("adv."),
     )
 
     fun edited(store: EditsStore): List<String> {

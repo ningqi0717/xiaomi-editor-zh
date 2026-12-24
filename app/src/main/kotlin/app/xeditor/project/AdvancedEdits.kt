@@ -37,17 +37,17 @@ object AdvancedEdits {
 
     /** Components worth suggesting in the Advanced editor, with what they theme. */
     val COMPONENTS = listOf(
-        Comp.SYSUI to "Status bar, notifications, quick settings",
-        Comp.PLUGIN to "Control Center, volume dialog",
-        Comp.HOME to "MIUI launcher",
-        Comp.POCO_HOME to "POCO launcher",
-        Comp.FRAMEWORK to "Android system (framework-res)",
-        "framework-miui-res" to "MIUI system resources",
-        Comp.SETTINGS to "Settings app",
-        Comp.CONTACTS to "Contacts & dialer",
-        Comp.MMS to "Messaging",
-        "com.miui.securitycenter" to "Security app",
-        "com.android.thememanager" to "Themes app",
-        Comp.ICONS to "Icons",
+        Comp.SYSUI to "状态栏、通知与快捷设置",
+        Comp.PLUGIN to "控制中心、音量面板",
+        Comp.HOME to "MIUI 桌面",
+        Comp.POCO_HOME to "POCO 桌面",
+        Comp.FRAMEWORK to "Android 系统（framework-res）",
+        "framework-miui-res" to "MIUI 系统资源",
+        Comp.SETTINGS to "设置应用",
+        Comp.CONTACTS to "联系人与拨号",
+        Comp.MMS to "信息",
+        "com.miui.securitycenter" to "安全应用",
+        "com.android.thememanager" to "主题应用",
+        Comp.ICONS to "图标",
     )
 }

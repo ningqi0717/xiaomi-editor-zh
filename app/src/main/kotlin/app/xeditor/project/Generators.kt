@@ -24,8 +24,8 @@ fun transparentPng(): ByteArray = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8
 
 /** Icon silhouettes offered for the app-icon mask and the folder icon. */
 enum class IconShape(val label: String) {
-    CIRCLE("Circle"), SQUIRCLE("Squircle"), ROUNDED("Rounded square"), SQUARE("Square"),
-    TEARDROP("Teardrop"), HEXAGON("Hexagon"), FLOWER("Flower"), STAR("Star");
+    CIRCLE("圆形"), SQUIRCLE("方圆"), ROUNDED("圆角方形"), SQUARE("方形"),
+    TEARDROP("水滴形"), HEXAGON("六边形"), FLOWER("花朵形"), STAR("星形");
 
     fun path(size: Float): Path {
         val p = Path()
@@ -134,7 +134,7 @@ object Generators {
 
     // ---- dynamic calendar ----
 
-    enum class CalendarStyle(val label: String) { TILE("Tile"), PAGE("Tear-off page"), RING("Ring"), MINIMAL("Minimal") }
+    enum class CalendarStyle(val label: String) { TILE("方块"), PAGE("撕页"), RING("圆环"), MINIMAL("极简") }
 
     /** fancy_icons/<pkg>/ — manifest + one picture per day, picked by #date at runtime. */
     fun calendarFiles(style: CalendarStyle, accent: Int, shape: IconShape): Map<String, ByteArray> {
@@ -197,7 +197,7 @@ object Generators {
 
     // ---- dynamic clock ----
 
-    enum class ClockStyle(val label: String) { CLASSIC("Classic"), DARK("Dark"), ACCENT("Accent face") }
+    enum class ClockStyle(val label: String) { CLASSIC("经典"), DARK("深色"), ACCENT("强调色表盘") }
 
     fun clockFiles(style: ClockStyle, accent: Int, shape: IconShape): Map<String, ByteArray> {
         val (face, hands, second) = when (style) {
@@ -233,8 +233,8 @@ object Generators {
 
     // ---- status bar ----
 
-    enum class SignalStyle(val label: String) { BARS("Bars"), ROUNDED("Rounded bars"), DOTS("Dots"), THIN("Thin bars") }
-    enum class WifiStyle(val label: String) { ARCS("Arcs"), DOTS("Dots"), BARS("Bars") }
+    enum class SignalStyle(val label: String) { BARS("条形"), ROUNDED("圆角条形"), DOTS("圆点"), THIN("细条形") }
+    enum class WifiStyle(val label: String) { ARCS("弧形"), DOTS("圆点"), BARS("条形") }
 
     /** Level 0..4, drawn white (tinted by the system) or black for light backgrounds. */
     fun signalIcon(style: SignalStyle, level: Int, color: Int): Bitmap {
@@ -289,7 +289,7 @@ object Generators {
 
     // ---- fingerprint unlock animation ----
 
-    enum class FingerEffect(val label: String) { ORIGINAL("Original"), PULSE("Pulse"), SPIN("Spin"), GLOW("Glow"), NONE("No animation") }
+    enum class FingerEffect(val label: String) { ORIGINAL("原始"), PULSE("脉冲"), SPIN("旋转"), GLOW("光晕"), NONE("无动画") }
 
     /** Frames are produced lazily, one at a time: at 600 % each is ~1200 px square. */
     fun fingerFrames(sources: List<Bitmap>, effect: FingerEffect, size: Int = 360): Sequence<Bitmap> =

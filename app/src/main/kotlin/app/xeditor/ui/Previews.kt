@@ -79,7 +79,7 @@ private fun Map<String, String>.col(default: Long, vararg keys: String): Color =
 @Composable
 fun PreviewNote() {
     Text(
-        "Approximate preview — HyperOS draws the real thing.",
+        "近似预览——实际效果由 HyperOS 绘制。",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -154,21 +154,21 @@ fun FingerprintPreview(state: EditorState, vm: EditorViewModel) {
                     return Modifier.offset(k * (fod.centerX - dw / 2), k * (fod.centerY - dh / 2)).size(k * dw, k * dh)
                 }
                 val f = frame
-                if (f != null) Image(f, "Unlock animation", placed(animPx))
-                else if (icon != null && !hidden) Image(icon, "Fingerprint icon", placed(iconPx))
+                if (f != null) Image(f, "解锁动画", placed(animPx))
+                else if (icon != null && !hidden) Image(icon, "指纹图标", placed(iconPx))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(selected = !showAnim, onClick = { showAnim = false }, label = { Text("Icon") })
-            FilterChip(selected = showAnim, onClick = { showAnim = true }, label = { Text("Unlock animation") }, enabled = hasAnim)
+            FilterChip(selected = !showAnim, onClick = { showAnim = false }, label = { Text("图标") })
+            FilterChip(selected = showAnim, onClick = { showAnim = true }, label = { Text("解锁动画") }, enabled = hasAnim)
         }
         Text(
             buildString {
                 append(
-                    if (fod.known) "Drawn at your sensor's real position and size (${fod.w} px circle)."
-                    else "Sensor drawn at the standard Xiaomi position and size (${fod.w} px circle).",
+                    if (fod.known) "按传感器的实际位置和大小绘制（直径 ${fod.w} 像素的圆形）。"
+                    else "传感器按小米标准位置和大小绘制（直径 ${fod.w} 像素的圆形）。",
                 )
-                iconPx?.let { append(" Icon: ${it.first} px → ${(it.first * fod.drawScale).toInt()} px on screen.") }
+                iconPx?.let { append(" 图标：${it.first} 像素 → 屏幕上的 ${(it.first * fod.drawScale).toInt()} 像素。") }
             },
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -217,28 +217,28 @@ fun ControlCenterPreview(e: Map<String, String>) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CcCard(Icons.Filled.Wifi, "Wi-Fi", true, iconOn, iconOff, textOn, textOff, Modifier.weight(1f))
-                CcCard(Icons.Filled.Bluetooth, "Bluetooth", false, iconOn, iconOff, textOn, textOff, Modifier.weight(1f))
+                CcCard(Icons.Filled.Bluetooth, "蓝牙", false, iconOn, iconOff, textOn, textOff, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-                CcTile(Icons.Filled.FlashlightOn, "Torch", true, iconOn, iconOff, label)
-                CcTile(Icons.Filled.AirplanemodeActive, "Airplane", false, iconOn, iconOff, label)
-                CcTile(Icons.Filled.NotificationsActive, "Sound", true, iconOn, iconOff, label)
-                CcTile(Icons.Filled.MusicNote, "Media", false, iconOn, iconOff, label)
+                CcTile(Icons.Filled.FlashlightOn, "手电筒", true, iconOn, iconOff, label)
+                CcTile(Icons.Filled.AirplanemodeActive, "飞行模式", false, iconOn, iconOff, label)
+                CcTile(Icons.Filled.NotificationsActive, "声音", true, iconOn, iconOff, label)
+                CcTile(Icons.Filled.MusicNote, "媒体", false, iconOn, iconOff, label)
             }
             Box(Modifier.fillMaxWidth().height(26.dp).clip(RoundedCornerShape(13.dp)).background(track)) {
                 Box(Modifier.fillMaxWidth(0.62f).fillMaxHeight().clip(RoundedCornerShape(13.dp)).background(fill))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("1.2 GB used this month", color = data, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                Text("本月已使用 1.2 GB", color = data, fontSize = 11.sp, modifier = Modifier.weight(1f))
                 repeat(3) { i -> Box(Modifier.padding(2.dp).size(6.dp).clip(CircleShape).background(dots.copy(alpha = if (i == 0) 1f else 0.4f))) }
             }
         }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(nBg).padding(12.dp)) {
             Row {
-                Text("Messages", color = nTitle, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                Text("now", color = nTime, fontSize = 11.sp)
+                Text("信息", color = nTitle, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("现在", color = nTime, fontSize = 11.sp)
             }
-            Text("Your theme looks great!", color = nText, fontSize = 12.sp)
+            Text("你的主题真好看！", color = nText, fontSize = 12.sp)
         }
     }
 }
@@ -383,16 +383,16 @@ private fun buildPreviewIcons(ctx: android.content.Context, vm: EditorViewModel,
         val dynShape = shape("icons.dynShape") ?: IconShape.SQUIRCLE
         Generators.CalendarStyle.entries.firstOrNull { it.name == e["icons.calendar"] }?.let {
             val b = Generators.calendarFiles(it, accent, dynShape)["number_${java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)}.png"]!!
-            out += PreviewIcon("Calendar", BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
+            out += PreviewIcon("日历", BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
         }
         Generators.ClockStyle.entries.firstOrNull { it.name == e["icons.clock"] }?.let {
             val b = Generators.clockFiles(it, accent, dynShape)["icon_bg.png"]!!
-            out += PreviewIcon("Clock", BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
+            out += PreviewIcon("时钟", BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
         }
         val folder = shape("icons.folder")
         if (folder != null) {
             val b = Generators.folderIcon(folder, parseArgb(e["icons.folderColor"]) ?: 0x66FFFFFF)
-            out += PreviewIcon("Folder", BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
+            out += PreviewIcon("文件夹", BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
         }
         for (ri in apps) {
             if (out.size >= count) break
@@ -435,11 +435,11 @@ private fun masked(icon: Bitmap, shape: IconShape, plate: Int?): Bitmap {
 
 @Composable
 fun FullPreviewPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
-    PageScaffold("Preview theme", onBack, state, vm, "An approximation of how the theme will look on this phone.") {
-        item { GroupCard("Lock screen & fingerprint") { FingerprintPreview(state, vm) } }
-        item { GroupCard("Home screen") { HomePreview(state, vm, rows = 4) } }
-        item { GroupCard("Control Center & notifications") { ControlCenterPreview(state.edits) } }
-        item { GroupCard("Volume") { VolumePreview(state.edits) } }
-        item { GroupCard("Navigation handle") { NavPreview(state.edits) } }
+    PageScaffold("预览主题", onBack, state, vm, "近似展示主题在此手机上的外观。") {
+        item { GroupCard("锁屏与指纹") { FingerprintPreview(state, vm) } }
+        item { GroupCard("主屏幕") { HomePreview(state, vm, rows = 4) } }
+        item { GroupCard("控制中心与通知") { ControlCenterPreview(state.edits) } }
+        item { GroupCard("音量") { VolumePreview(state.edits) } }
+        item { GroupCard("导航手势条") { NavPreview(state.edits) } }
     }
 }

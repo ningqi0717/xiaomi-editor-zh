@@ -7,11 +7,11 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 data class ThemeMeta(
-    val title: String = "My theme",
-    val author: String = "Me",
-    val designer: String = "Me",
+    val title: String = "我的主题",
+    val author: String = "我",
+    val designer: String = "我",
     val version: String = "1.0",
-    val description: String = "Made with Xiaomi Editor",
+    val description: String = "使用小米编辑器制作",
     val uiVersion: String = "10",
 )
 
@@ -61,7 +61,7 @@ class ThemeProject(context: Context) {
         }
         if (!File(staging, DESCRIPTION).exists()) {
             staging.deleteRecursively()
-            error("This doesn't look like a theme — description.xml is missing")
+            error("这不像一个主题——缺少 description.xml")
         }
         dir.deleteRecursively()
         staging.renameTo(dir)
@@ -175,7 +175,7 @@ class ThemeProject(context: Context) {
         const val BOOT_AUDIO = "boots/bootaudio.mp3"
 
         /** Theme sounds: kind -> file stem in `ringtones/` (extension kept from the source). */
-        val SOUNDS = linkedMapOf("ringtone" to "Ringtone", "notification" to "Notification", "alarm" to "Alarm")
+        val SOUNDS = linkedMapOf("ringtone" to "铃声", "notification" to "通知音", "alarm" to "闹钟音")
 
         fun soundFile(dir: File, kind: String): File? =
             File(dir, "ringtones").listFiles().orEmpty().firstOrNull { it.nameWithoutExtension == kind }
@@ -186,52 +186,52 @@ class ThemeProject(context: Context) {
         private val DEFAULT_DESCRIPTION = """
             <?xml version="1.0" encoding="utf-8"?>
             <theme>
-                <title>My theme</title>
-                <designer>Me</designer>
-                <author>Me</author>
+                <title>我的主题</title>
+                <designer>我</designer>
+                <author>我</author>
                 <version>1.0</version>
                 <uiVersion>10</uiVersion>
                 <platform>2</platform>
-                <description>Made with Xiaomi Editor</description>
+                <description>使用小米编辑器制作</description>
             </theme>
         """.trimIndent() + "\n"
 
         private val LABELS = mapOf(
-            "wallpaper" to "Wallpapers",
-            "icons" to "App icons",
-            "fonts" to "Font",
-            "boots" to "Boot animation",
-            "lockscreen" to "Lock screen",
-            "preview" to "Preview images",
-            "com.android.systemui" to "Status bar & Control centre",
-            "com.miui.home" to "Home screen",
-            "com.mi.android.globallauncher" to "Home screen (POCO launcher)",
-            "miui.systemui.plugin" to "Control Center & volume",
-            "framework-res" to "System colours (Android)",
-            "framework-miui-res" to "System colours (MIUI)",
-            "com.android.contacts" to "Contacts & dialer",
-            "com.android.mms" to "Messaging",
-            "com.android.settings" to "Settings",
-            "com.miui.securitycenter" to "Security",
-            "com.android.thememanager" to "Themes app",
-            "ringtones" to "Ringtones",
-            "audios" to "Sounds",
-            "ringtones" to "Ringtone, notification & alarm sounds",
-            "powermenu" to "Power menu",
-            "keyguardmusicview" to "Lock screen music player",
-            "fonts_fallback" to "Fallback fonts",
-            "alarmscreen" to "Alarm screen",
-            "aod" to "Always-on display",
-            "lockstyle" to "Lock screen style",
-            "miwallpaper" to "Super wallpaper",
-            "bootanimation" to "Boot animation",
+            "wallpaper" to "壁纸",
+            "icons" to "应用图标",
+            "fonts" to "字体",
+            "boots" to "开机动画",
+            "lockscreen" to "锁屏",
+            "preview" to "预览图片",
+            "com.android.systemui" to "状态栏与控制中心",
+            "com.miui.home" to "主屏幕",
+            "com.mi.android.globallauncher" to "主屏幕（POCO 桌面）",
+            "miui.systemui.plugin" to "控制中心与音量",
+            "framework-res" to "系统颜色（Android）",
+            "framework-miui-res" to "系统颜色（MIUI）",
+            "com.android.contacts" to "联系人与拨号",
+            "com.android.mms" to "信息",
+            "com.android.settings" to "设置",
+            "com.miui.securitycenter" to "安全",
+            "com.android.thememanager" to "主题应用",
+            "ringtones" to "铃声",
+            "audios" to "声音",
+            "ringtones" to "铃声、通知音与闹钟音",
+            "powermenu" to "电源菜单",
+            "keyguardmusicview" to "锁屏音乐播放器",
+            "fonts_fallback" to "后备字体",
+            "alarmscreen" to "闹钟界面",
+            "aod" to "息屏显示",
+            "lockstyle" to "锁屏样式",
+            "miwallpaper" to "超级壁纸",
+            "bootanimation" to "开机动画",
         )
 
         private val ORDER = listOf("wallpaper", "icons", "fonts", "boots", "lockscreen")
 
         fun labelFor(name: String): String = LABELS[name] ?: when {
-            name.startsWith("clock_") -> "Clock widget ($name)"
-            name.startsWith("photoframe_") -> "Photo frame widget ($name)"
+            name.startsWith("clock_") -> "时钟小组件（$name）"
+            name.startsWith("photoframe_") -> "相框小组件（$name）"
             else -> name
         }
 
