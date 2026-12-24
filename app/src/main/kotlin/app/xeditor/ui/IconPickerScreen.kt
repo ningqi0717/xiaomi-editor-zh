@@ -100,7 +100,7 @@ fun IconPickerScreen(
         OutlinedTextField(
             query, { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("搜索 ${pack.label} 中的 ${all.size} 个图标") },
+            placeholder = { Text("搜索 ${all.size} 个 ${pack.label} 图标") },
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, "清除") } },
             singleLine = true,
