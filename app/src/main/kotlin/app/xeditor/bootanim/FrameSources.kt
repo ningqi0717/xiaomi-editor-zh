@@ -75,8 +75,8 @@ class GifFrameSource(
 ) : FrameSource {
     private val movie: Movie = run {
         val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: error("Can't read the GIF")
-        Movie.decodeStream(ByteArrayInputStream(bytes)) ?: error("Not a readable GIF")
+            ?: error("无法读取该 GIF")
+        Movie.decodeStream(ByteArrayInputStream(bytes)) ?: error("不是可读取的 GIF")
     }
     private val durationMs = movie.duration().coerceAtLeast(0)
 

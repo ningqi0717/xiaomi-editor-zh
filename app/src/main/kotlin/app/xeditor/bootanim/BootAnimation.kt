@@ -79,7 +79,7 @@ object BootAnimBuilder {
                 }
                 onProgress(i + 1, total)
             }
-            val held = lastPng ?: error("None of the frames could be decoded")
+            val held = lastPng ?: error("无法解码任何一帧")
             if (spec.mode == PlayMode.ONCE_THEN_HOLD) {
                 zos.putStored("part1/00000.png", held)
             }
@@ -156,12 +156,12 @@ class BootAnimReader(file: File) : AutoCloseable {
     val info: BootAnimInfo = parse()
 
     private fun parse(): BootAnimInfo {
-        val desc = zip.getEntry("desc.txt") ?: error("desc.txt is missing — not a boot animation")
+        val desc = zip.getEntry("desc.txt") ?: error("缺少 desc.txt——不是开机动画")
         val lines = zip.getInputStream(desc).bufferedReader().readLines()
             .map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
-        val header = lines.firstOrNull()?.split(Regex("\\s+")) ?: error("desc.txt is empty")
-        val w = header.getOrNull(0)?.toIntOrNull() ?: error("Bad desc.txt header")
-        val h = header.getOrNull(1)?.toIntOrNull() ?: error("Bad desc.txt header")
+        val header = lines.firstOrNull()?.split(Regex("\\s+")) ?: error("desc.txt 为空")
+        val w = header.getOrNull(0)?.toIntOrNull() ?: error("desc.txt 文件头无效")
+        val h = header.getOrNull(1)?.toIntOrNull() ?: error("desc.txt 文件头无效")
         val fps = header.getOrNull(2)?.toIntOrNull() ?: 30
 
         val entries = zip.entries().toList().filter { !it.isDirectory }.map { it.name }
@@ -174,7 +174,7 @@ class BootAnimReader(file: File) : AutoCloseable {
                 .sorted()
             BootAnimPart(folder, f[1].toIntOrNull() ?: 0, frames)
         }
-        if (parts.sumOf { it.frames.size } == 0) error("No frames found in any part")
+        if (parts.sumOf { it.frames.size } == 0) error("所有分段中均未找到帧")
         return BootAnimInfo(w, h, fps, parts)
     }
 
@@ -227,11 +227,11 @@ object MagiskModuleExporter {
 
     private val MODULE_PROP = """
         id=xeditor_bootanimation
-        name=Custom boot animation (Xiaomi Editor)
+        name=自定义开机动画（小米编辑器）
         version=v1
         versionCode=1
-        author=Xiaomi Editor
-        description=Replaces the stock boot animation with one made in Xiaomi Editor.
+        author=小米编辑器
+        description=用小米编辑器制作的开机动画替换系统自带的开机动画。
     """.trimIndent() + "\n"
 
     // Magisk's standard module_installer.sh stub.

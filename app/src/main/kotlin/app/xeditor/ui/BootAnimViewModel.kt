@@ -34,7 +34,7 @@ import java.io.File
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-enum class SourceKind(val label: String) { VIDEO("Video"), GIF("GIF"), IMAGES("Images"), ZIP("bootanimation.zip") }
+enum class SourceKind(val label: String) { VIDEO("视频"), GIF("GIF"), IMAGES("图像帧"), ZIP("bootanimation.zip") }
 
 data class SourceInfo(val kind: SourceKind, val name: String, val uris: List<Uri>)
 
@@ -123,18 +123,18 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
     fun setColors(c: Int) = _state.update { it.copy(colors = c) }
 
     /** Re-render the current animation (e.g. to fill the screen or change its size). */
-    fun resizeCurrent() = work("Preparing…") {
+    fun resizeCurrent() = work("准备中…") {
         withContext(Dispatchers.IO) { workingFile.copyTo(sourceZip, overwrite = true) }
         val info = _state.value.built?.info
         _state.update {
             it.copy(
-                source = SourceInfo(SourceKind.ZIP, "Current animation", emptyList()),
+                source = SourceInfo(SourceKind.ZIP, "当前动画", emptyList()),
                 fps = info?.fps ?: it.fps,
                 fit = FitMode.FIT,
                 mode = if ((info?.parts?.size ?: 1) > 1) PlayMode.ONCE_THEN_HOLD else PlayMode.LOOP,
             )
         }
-        "Adjust the size below, then tap Build"
+        "请在下方调整大小，然后点按“生成”"
     }
     fun setFps(f: Int) = _state.update { it.copy(fps = f) }
     fun setMaxSeconds(s: Int) = _state.update { it.copy(maxSeconds = s) }
@@ -145,7 +145,7 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseSource(kind: SourceKind, uris: List<Uri>) {
         if (uris.isEmpty()) return
         val sorted = if (kind == SourceKind.IMAGES) uris.sortedBy { ctx.displayNameOf(it).lowercase() } else uris
-        val name = if (sorted.size == 1) ctx.displayNameOf(sorted[0]) else "${sorted.size} images"
+        val name = if (sorted.size == 1) ctx.displayNameOf(sorted[0]) else "${sorted.size} 张图片"
         _state.update { it.copy(source = SourceInfo(kind, name, sorted), message = null) }
         if (kind == SourceKind.ZIP) importZip(sorted[0])
     }
@@ -158,11 +158,11 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun importZip(uri: Uri) = work("Checking boot animation…") {
+    private fun importZip(uri: Uri) = work("正在检查开机动画…") {
         withContext(Dispatchers.IO) {
             val tmp = File(workDir, "import.zip")
             ctx.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                ?: error("Can't read that file")
+                ?: error("无法读取该文件")
             val repacked = BootAnimReader(tmp).use { r ->
                 if (r.hasCompressedEntries) { r.repackStored(workingFile); true } else false
             }
@@ -174,8 +174,8 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(fps = info.fps, fit = FitMode.FIT) }
             val small = info.width < _state.value.screenW
             listOfNotNull(
-                if (repacked) "Imported — it was compressed, so it was repacked the way Android needs it." else "Imported.",
-                if (small) "It's ${info.width}×${info.height}, smaller than your screen, so it would show small. Tap Build to re-render it full screen." else null,
+                if (repacked) "已导入——该压缩包经过压缩，已按 Android 所需的方式重新打包。" else "已导入。",
+                if (small) "它的尺寸为 ${info.width}×${info.height}，小于屏幕，因此显示会偏小。点按“生成”可以全屏重新渲染。" else null,
             ).joinToString(" ")
         }
     }
@@ -185,7 +185,7 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
         val source = s.source ?: return
         buildJob?.cancel()
         buildJob = viewModelScope.launch {
-            _state.update { it.copy(busy = "Building…", progress = 0 to 1, message = null) }
+            _state.update { it.copy(busy = "正在生成…", progress = 0 to 1, message = null) }
             val spec = BootAnimSpec(
                 s.outW, s.outH, s.fps, s.mode, s.fit, s.background,
                 contentScale = s.contentScale / 100f, offsetY = s.offsetY / 100f, colors = s.colors,
@@ -203,13 +203,13 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
                     tmp.delete()
                 }
                 reloadBuilt()
-                "Built. Check the preview, then add it to your theme."
+                "已生成。请查看预览，然后将其添加到主题。"
             } catch (e: CancellationException) {
                 tmp.delete()
-                "Cancelled"
+                "已取消"
             } catch (e: Throwable) {
                 tmp.delete()
-                "Build failed: ${e.message ?: e}"
+                "生成失败：${e.message ?: e}"
             }
             _state.update { it.copy(busy = null, progress = null, message = msg) }
         }
@@ -247,18 +247,18 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(audioName = null) }
             return
         }
-        work("Copying sound…") {
+        work("正在复制声音…") {
             withContext(Dispatchers.IO) {
                 ctx.contentResolver.openInputStream(uri)?.use { input -> audioFile.outputStream().use { input.copyTo(it) } }
-                    ?: error("Can't read that file")
+                    ?: error("无法读取该文件")
             }
             _state.update { it.copy(audioName = ctx.displayNameOf(uri)) }
             null
         }
     }
 
-    fun addToTheme(onAdded: () -> Unit) = work("Adding to theme…") {
-        if (!workingFile.exists()) error("Build or import a boot animation first")
+    fun addToTheme(onAdded: () -> Unit) = work("正在添加到主题…") {
+        if (!workingFile.exists()) error("请先生成或导入开机动画")
         withContext(Dispatchers.IO) {
             if (!project.exists) project.newBlank()
             workingFile.inputStream().use { project.write(ThemeProject.BOOT_ANIMATION, it) }
@@ -270,34 +270,34 @@ class BootAnimViewModel(app: Application) : AndroidViewModel(app) {
         }
         refreshThemeFlag()
         onAdded()
-        "Added to your theme"
+        "已添加到你的主题"
     }
 
-    fun loadFromTheme() = work("Loading…") {
+    fun loadFromTheme() = work("正在加载…") {
         withContext(Dispatchers.IO) {
             project.file(ThemeProject.BOOT_ANIMATION).copyTo(workingFile, overwrite = true)
         }
         reloadBuilt()
         _state.update { it.copy(source = null) }
-        "Loaded the theme's boot animation"
+        "已加载主题中的开机动画"
     }
 
-    fun saveZip() = work("Saving…") {
-        if (!workingFile.exists()) error("Nothing built yet")
+    fun saveZip() = work("正在保存…") {
+        if (!workingFile.exists()) error("尚未生成动画")
         val out = withContext(Dispatchers.IO) {
             Downloads.save(ctx, workingFile, "bootanimation.zip", "application/zip")
         }
-        "Saved to ${out.absolutePath}"
+        "已保存到 ${out.absolutePath}"
     }
 
-    fun exportMagisk() = work("Packing Magisk module…") {
-        if (!workingFile.exists()) error("Nothing built yet")
+    fun exportMagisk() = work("正在打包 Magisk 模块…") {
+        if (!workingFile.exists()) error("尚未生成动画")
         val out = withContext(Dispatchers.IO) {
             val module = File(workDir, "bootanimation-magisk.zip")
             MagiskModuleExporter.export(workingFile, module)
             Downloads.save(ctx, module, module.name, "application/zip").also { module.delete() }
         }
-        "Magisk module saved to ${out.absolutePath}. Flash it in Magisk and reboot."
+        "Magisk 模块已保存到 ${out.absolutePath}。请在 Magisk 中刷入并重启。"
     }
 
     /** Rough output size before building: PNG frames of photo content land around 1.5 bytes/pixel. */

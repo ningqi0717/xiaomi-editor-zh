@@ -105,7 +105,7 @@ fun BootAnimScreen(
     val editable = s.source != null && !building
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("Boot animation") })
+        TopAppBar(title = { Text("开机动画") })
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -114,41 +114,41 @@ fun BootAnimScreen(
 
             item {
                 SectionCard(
-                    "Preview", Icons.Outlined.PlayArrow,
+                    "预览", Icons.Outlined.PlayArrow,
                     subtitle = s.built?.let {
-                        "${it.info.width}×${it.info.height} · ${it.info.fps} fps · ${it.info.totalFrames} frames · ${formatSize(it.sizeBytes)}"
-                    } ?: "Nothing built yet",
+                        "${it.info.width}×${it.info.height} · ${it.info.fps} 帧/秒 · ${it.info.totalFrames} 帧 · ${formatSize(it.sizeBytes)}"
+                    } ?: "尚未生成动画",
                 ) {
                     val built = s.built
                     if (built != null) {
                         BootAnimPreview(vm.workingFile, built.revision, built.info.width, built.info.height, s.screenW, s.screenH)
                         if (built.info.width < s.screenW) Text(
-                            "This animation is ${built.info.width}×${built.info.height}, smaller than your ${s.screenW}×${s.screenH} screen, " +
-                                "so it shows small (as above). Resize it to fill the screen.",
+                            "此动画为 ${built.info.width}×${built.info.height}，小于你的 ${s.screenW}×${s.screenH} 屏幕尺寸，" +
+                                "因此显示得较小（如上所示）。请调整大小以填满屏幕。",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                         )
-                        OutlinedButton(onClick = vm::resizeCurrent, enabled = !building) { Text("Resize this animation") }
+                        OutlinedButton(onClick = vm::resizeCurrent, enabled = !building) { Text("调整此动画大小") }
                     }
                     if (s.themeHasAnimation) {
-                        TextButton(onClick = vm::loadFromTheme) { Text("Load the one in my theme") }
+                        TextButton(onClick = vm::loadFromTheme) { Text("加载主题中的动画") }
                     }
                 }
             }
 
             item {
-                SectionCard("Source", Icons.Outlined.Movie, subtitle = s.source?.let { "${it.kind.label}: ${it.name}" } ?: "Pick what to turn into a boot animation") {
+                SectionCard("来源", Icons.Outlined.Movie, subtitle = s.source?.let { "${it.kind.label}: ${it.name}" } ?: "选择要制作开机动画的内容") {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = { pickVideo.launch("video/*") }, Modifier.weight(1f), enabled = !building) { Text("Video") }
+                        FilledTonalButton(onClick = { pickVideo.launch("video/*") }, Modifier.weight(1f), enabled = !building) { Text("视频") }
                         FilledTonalButton(onClick = { pickGif.launch("image/gif") }, Modifier.weight(1f), enabled = !building) { Text("GIF") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = { pickImages.launch("image/*") }, Modifier.weight(1f), enabled = !building) { Text("Image frames") }
+                        FilledTonalButton(onClick = { pickImages.launch("image/*") }, Modifier.weight(1f), enabled = !building) { Text("图像帧") }
                         FilledTonalButton(onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }, Modifier.weight(1f), enabled = !building) {
-                            Text("Existing .zip")
+                            Text("现有 .zip")
                         }
                     }
                     Text(
-                        "Image frames play in file-name order. An existing bootanimation.zip is checked and used as it is.",
+                        "图像帧按文件名顺序播放。现有的 bootanimation.zip 会先检查，然后原样使用。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -157,50 +157,50 @@ fun BootAnimScreen(
 
             if (s.source != null) {
                 item {
-                    SectionCard("Settings", Icons.Outlined.Tune) {
+                    SectionCard("设置", Icons.Outlined.Tune) {
                         LayoutPreview(vm, s)
-                        Label("Picture size: ${s.contentScale}%")
+                        Label("画面大小：${s.contentScale}%")
                         Slider(
                             value = s.contentScale.toFloat(), onValueChange = { vm.setContentScale(it.toInt()) },
                             valueRange = 20f..250f, enabled = editable,
                         )
-                        Label("Vertical position: ${if (s.offsetY > 0) "+" else ""}${s.offsetY}%")
+                        Label("垂直位置：${if (s.offsetY > 0) "+" else ""}${s.offsetY}%")
                         Slider(
                             value = s.offsetY.toFloat(), onValueChange = { vm.setOffsetY(it.toInt()) },
                             valueRange = -45f..45f, enabled = editable,
                         )
                         Text(
-                            "Frames are always made at your full screen size (${s.screenW}×${s.screenH}); HyperOS doesn't scale boot frames up.",
+                            "帧始终按屏幕完整尺寸（${s.screenW}×${s.screenH}）生成；HyperOS 不会放大小尺寸的开机动画帧。",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Label("Compression")
+                        Label("压缩")
                         ChipRow(app.xeditor.util.COLOR_CHOICES.map { it.first }, s.colors, editable, vm::setColors) { c ->
                             app.xeditor.util.COLOR_CHOICES.first { it.first == c }.second
                         }
                         Text(
-                            "Fewer colours make much smaller files; 256 looks almost identical, 64 can show banding on smooth gradients. " +
-                                "Use Resize this animation to shrink one you already built.",
+                            "减少颜色数量可以显著缩小文件；256 色看起来几乎一致，64 色可能在平滑渐变处出现色带。" +
+                                "可使用“调整此动画大小”来缩小已经生成的动画。",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Label("Frame rate")
-                        ChipRow(listOf(15, 24, 30, 60), s.fps, editable, vm::setFps) { "$it fps" }
+                        Label("帧率")
+                        ChipRow(listOf(15, 24, 30, 60), s.fps, editable, vm::setFps) { "$it 帧/秒" }
                         if (s.source?.kind != SourceKind.ZIP) {
-                            Label("Max length: ${s.maxSeconds} s")
+                            Label("最大时长：${s.maxSeconds} 秒")
                             Slider(
                                 value = s.maxSeconds.toFloat(),
                                 onValueChange = { vm.setMaxSeconds(it.toInt()) },
                                 valueRange = 1f..20f, steps = 18, enabled = editable,
                             )
                         }
-                        Label("Scaling")
+                        Label("缩放")
                         ChipRow(FitMode.entries, s.fit, editable, vm::setFit) {
-                            if (it == FitMode.FILL) "Fill screen (crop)" else "Fit (bars)"
+                            if (it == FitMode.FILL) "填满屏幕（裁切）" else "适应屏幕（留边）"
                         }
-                        Label("Playback")
+                        Label("播放方式")
                         ChipRow(PlayMode.entries, s.mode, editable, vm::setMode) {
-                            if (it == PlayMode.LOOP) "Loop until booted" else "Play once, hold last frame"
+                            if (it == PlayMode.LOOP) "循环播放直至开机完成" else "播放一次并停在最后一帧"
                         }
-                        Label("Background")
+                        Label("背景")
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             BACKGROUNDS.forEach { c ->
                                 val selected = c == s.background
@@ -218,7 +218,7 @@ fun BootAnimScreen(
                             }
                         }
                         Text(
-                            "About ${vm.estimateMb(s)} MB. Frames must be stored uncompressed, so lower the resolution or length if it gets big.",
+                            "约 ${vm.estimateMb(s)} MB。帧必须以未压缩形式存储，因此如果文件过大，请降低分辨率或缩短时长。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -229,37 +229,37 @@ fun BootAnimScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Frame ${p.first} of ${p.second}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                TextButton(onClick = vm::cancelBuild) { Text("Cancel") }
+                                Text("第 ${p.first} 帧，共 ${p.second} 帧", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = vm::cancelBuild) { Text("取消") }
                             }
                         } else {
-                            Button(onClick = vm::build, Modifier.fillMaxWidth(), enabled = editable) { Text("Build boot animation") }
+                            Button(onClick = vm::build, Modifier.fillMaxWidth(), enabled = editable) { Text("生成开机动画") }
                         }
                     }
                 }
             }
 
             item {
-                SectionCard("Boot sound", Icons.Outlined.AudioFile, subtitle = s.audioName ?: "Silent (optional)") {
+                SectionCard("开机声音", Icons.Outlined.AudioFile, subtitle = s.audioName ?: "静音（可选）") {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { pickAudio.launch("audio/*") }) { Text(if (s.audioName == null) "Choose sound" else "Change") }
-                        if (s.audioName != null) TextButton(onClick = { vm.chooseAudio(null) }) { Text("Remove") }
+                        OutlinedButton(onClick = { pickAudio.launch("audio/*") }) { Text(if (s.audioName == null) "选择声音" else "更换") }
+                        if (s.audioName != null) TextButton(onClick = { vm.chooseAudio(null) }) { Text("移除") }
                     }
                 }
             }
 
             item {
-                SectionCard("Use it", Icons.Outlined.SaveAlt) {
+                SectionCard("使用动画", Icons.Outlined.SaveAlt) {
                     val ready = s.built != null && s.busy == null
                     Button(onClick = { vm.addToTheme(onAddedToTheme) }, Modifier.fillMaxWidth(), enabled = ready) {
-                        Text("Add to my theme")
+                        Text("添加到我的主题")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = vm::saveZip, Modifier.weight(1f), enabled = ready) { Text("Save .zip") }
-                        OutlinedButton(onClick = vm::exportMagisk, Modifier.weight(1f), enabled = ready) { Text("Magisk module") }
+                        OutlinedButton(onClick = vm::saveZip, Modifier.weight(1f), enabled = ready) { Text("保存 .zip") }
+                        OutlinedButton(onClick = vm::exportMagisk, Modifier.weight(1f), enabled = ready) { Text("Magisk 模块") }
                     }
                     Text(
-                        "The theme carries it as boots/bootanimation.zip. Some HyperOS builds ignore theme boot animations. On a rooted phone, flash the Magisk module instead, which always works.",
+                        "主题会以 boots/bootanimation.zip 的形式携带此动画。部分 HyperOS 版本会忽略主题中的开机动画。在已 root 的手机上，请改为刷入 Magisk 模块，这种方式始终有效。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -338,19 +338,19 @@ fun BootAnimPreview(file: File, revision: Long, width: Int, height: Int, screenW
         ) {
             frame?.let {
                 Image(
-                    it, contentDescription = "Boot animation preview", contentScale = ContentScale.Fit,
+                    it, contentDescription = "开机动画预览", contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth((width.toFloat() / screenW).coerceIn(0.05f, 1f))
                         .aspectRatio(width.toFloat() / height.coerceAtLeast(1)),
                 )
             }
             if (!playing) {
-                Icon(Icons.Outlined.PlayArrow, contentDescription = "Play", tint = Color.White, modifier = Modifier.size(56.dp))
+                Icon(Icons.Outlined.PlayArrow, contentDescription = "播放", tint = Color.White, modifier = Modifier.size(56.dp))
             }
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         IconButton(onClick = { playing = !playing }) {
-            Icon(if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (playing) "Pause" else "Play")
+            Icon(if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (playing) "暂停" else "播放")
         }
     }
 }
@@ -370,7 +370,7 @@ private fun LayoutPreview(vm: BootAnimViewModel, s: BootAnimState) {
                 .clip(RoundedCornerShape(16.dp)).background(Color.Black)
                 .border(3.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
         ) {
-            img?.let { Image(it, "Layout preview", Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+            img?.let { Image(it, "布局预览", Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
         }
     }
 }
