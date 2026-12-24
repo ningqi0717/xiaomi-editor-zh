@@ -63,23 +63,23 @@ fun ColorPickerDialog(title: String, initial: Int, onDismiss: () -> Unit, onPick
                         .background(Brush.linearGradient(listOf(Color.LightGray, Color.White, Color.LightGray)))
                         .background(Color(color)),
                 )
-                Text("Hue", style = MaterialTheme.typography.labelMedium)
+                Text("色相", style = MaterialTheme.typography.labelMedium)
                 Box(
                     Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(
                         Brush.horizontalGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }),
                     ),
                 )
                 Slider(h, { h = it; hex = argbHex(android.graphics.Color.HSVToColor((a * 255).toInt(), floatArrayOf(it, s, v))) }, valueRange = 0f..360f)
-                Text("Saturation", style = MaterialTheme.typography.labelMedium)
+                Text("饱和度", style = MaterialTheme.typography.labelMedium)
                 Slider(s, { s = it; hex = argbHex(android.graphics.Color.HSVToColor((a * 255).toInt(), floatArrayOf(h, it, v))) })
-                Text("Brightness", style = MaterialTheme.typography.labelMedium)
+                Text("亮度", style = MaterialTheme.typography.labelMedium)
                 Slider(v, { v = it; hex = argbHex(android.graphics.Color.HSVToColor((a * 255).toInt(), floatArrayOf(h, s, it))) })
-                Text("Opacity", style = MaterialTheme.typography.labelMedium)
+                Text("不透明度", style = MaterialTheme.typography.labelMedium)
                 Slider(a, { a = it; hex = argbHex(android.graphics.Color.HSVToColor((it * 255).toInt(), floatArrayOf(h, s, v))) })
                 OutlinedTextField(
                     hex,
                     { txt -> hex = txt; parseArgb(txt)?.let { c -> set(c); hex = txt } },
-                    label = { Text("Hex (#AARRGGBB)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("十六进制（#AARRGGBB）") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     SWATCHES.take(7).forEach { Swatch(it) { set(it) } }
@@ -89,8 +89,8 @@ fun ColorPickerDialog(title: String, initial: Int, onDismiss: () -> Unit, onPick
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(argbHex(color)) }) { Text("Done") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onPick(argbHex(color)) }) { Text("完成") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }
 

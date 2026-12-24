@@ -148,7 +148,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _state.update { it.copy(busy = label, message = null) }
             val msg = runCatching { block() }.getOrElse {
-                if (it is OutOfMemoryError) "Ran out of memory building this theme. Try smaller fingerprint or boot animation sizes."
+                if (it is OutOfMemoryError) "构建主题时内存不足。请尝试使用更小的指纹或开机动画尺寸。"
                 else it.message ?: it.toString()
             }
             _state.update { it.copy(busy = null, message = msg) }
@@ -158,22 +158,22 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- opening ----
 
-    fun newTheme() = work("Creating theme…") {
+    fun newTheme() = work("正在创建主题…") {
         withContext(Dispatchers.IO) { project.newBlank(); edits.clearAll() }
-        "Started a new theme"
+        "已新建主题"
     }
 
-    fun importMtz(uri: Uri) = work("Opening theme…") {
+    fun importMtz(uri: Uri) = work("正在打开主题…") {
         withContext(Dispatchers.IO) {
             ctx.contentResolver.openInputStream(uri)?.use { project.importMtz(it) }
-                ?: error("Can't read that file")
+                ?: error("无法读取该文件")
             edits.clearAll()
         }
-        "Opened ${ctx.displayNameOf(uri)}"
+        "已打开 ${ctx.displayNameOf(uri)}"
     }
 
     /** Lists the .mtz files in a folder the user picked (e.g. MIUI/theme or Download). */
-    fun listFolder(tree: Uri) = work("Reading themes…") {
+    fun listFolder(tree: Uri) = work("正在读取主题…") {
         ctx.contentResolver.takePersistableUriPermission(tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val found = withContext(Dispatchers.IO) {
             val out = mutableListOf<FolderTheme>()
@@ -203,7 +203,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             out.sortedBy { it.name.lowercase() }
         }
         _state.update { it.copy(folderThemes = found) }
-        if (found.isEmpty()) "No .mtz files in that folder" else null
+        if (found.isEmpty()) "该文件夹中没有 .mtz 文件" else null
     }
 
     fun closeFolder() = _state.update { it.copy(folderThemes = null, installedThemes = null) }
@@ -212,14 +212,14 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun requestShizuku() = ShizukuShell.requestPermission { refresh() }
 
-    fun listInstalled() = work("Reading the Themes app…") {
-        if (!ShizukuShell.isReady(ctx)) error("Connect Shizuku first")
+    fun listInstalled() = work("正在读取主题应用…") {
+        if (!ShizukuShell.isReady(ctx)) error("请先连接 Shizuku")
         val list = withContext(Dispatchers.IO) { ThemeStore.list() }
         _state.update { it.copy(installedThemes = list) }
-        if (list.isEmpty()) "No themes found in the Themes app" else null
+        if (list.isEmpty()) "主题应用中未找到主题" else null
     }
 
-    fun openInstalled(t: ThemeStore.Installed) = work("Opening ${t.title}…") {
+    fun openInstalled(t: ThemeStore.Installed) = work("正在打开 ${t.title}…") {
         withContext(Dispatchers.IO) {
             val tmp = File(ctx.cacheDir, "installed.mtz")
             ThemeStore.exportToMtz(t, tmp)
@@ -228,34 +228,34 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             edits.clearAll()
         }
         _state.update { it.copy(installedThemes = null, folderThemes = null) }
-        "Opened ${t.title}"
+        "已打开 ${t.title}"
     }
 
-    fun uninstallInstalled(t: ThemeStore.Installed) = work("Removing…") {
+    fun uninstallInstalled(t: ThemeStore.Installed) = work("正在移除…") {
         withContext(Dispatchers.IO) { ThemeStore.uninstall(t) }
         _state.update { s -> s.copy(installedThemes = s.installedThemes?.filter { it.id != t.id }) }
-        "Removed ${t.title} from the Themes app"
+        "已从主题应用移除 ${t.title}"
     }
 
     /** Builds the theme and puts it straight into the Themes app's "My themes". */
-    fun installToThemesApp(fileName: String) = work("Installing into the Themes app…") {
-        if (!ShizukuShell.isReady(ctx)) error("Connect Shizuku first")
+    fun installToThemesApp(fileName: String) = work("正在安装到主题应用…") {
+        if (!ShizukuShell.isReady(ctx)) error("请先连接 Shizuku")
         withContext(Dispatchers.IO) { ThemeStore.install(buildMtz(fileName), _state.value.meta) }
         _state.update { it.copy(justInstalled = _state.value.meta.title) }
-        "Installed. In Themes, open My account → Themes, tap “${_state.value.meta.title}” and tap Apply."
+        "已安装。请在“主题”中打开“我的账号”→“主题”，点按“${_state.value.meta.title}”，然后点按“应用”。"
     }
 
     /**
      * HyperOS 3 only applies licensed themes, and only MIUI Theme Editor writes
      * those. Save the finished theme where its Browse button looks and open it.
      */
-    fun handOffToThemeEditor(launch: Context) = work("Building theme…") {
+    fun handOffToThemeEditor(launch: Context) = work("正在构建主题…") {
         val saved = withContext(Dispatchers.IO) { ThemeApplier.publish(ctx, buildMtz()) }
         withContext(Dispatchers.IO) { SoundGuard.snapshot(ctx) }
         launch.packageManager.getLaunchIntentForPackage(THEME_EDITOR)?.let { launch.startActivity(it) }
-            ?: error("MIUI Theme Editor isn't installed. The theme was saved to ${saved.absolutePath}")
-        "Saved as ${saved.name} in Download. In MIUI Theme Editor: Browse → pick ${saved.name} → Start → Next → Install, " +
-            "then tap the “(Apply me)” copy in Themes."
+            ?: error("未安装 MIUI Theme Editor。主题已保存到 ${saved.absolutePath}")
+        "已以 ${saved.name} 为文件名保存到“下载”。在 MIUI Theme Editor 中：浏览 → 选择 ${saved.name} → 开始 → 下一步 → 安装，" +
+            "然后在“主题”中点按名为“(Apply me)”的副本。"
     }
 
     fun openThemesApp(launch: Context) {
@@ -280,46 +280,46 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(edits = edits.load(), editedSurfaces = EditSurfaces.edited(edits)) }
     }
 
-    fun setImage(key: String, uri: Uri, maxPx: Int) = work("Saving picture…") {
+    fun setImage(key: String, uri: Uri, maxPx: Int) = work("正在保存图片…") {
         withContext(Dispatchers.IO) { edits.setImage(key, decodeCapped(uri, maxPx).png()) }
         null
     }
 
-    fun removeImage(key: String) = work("Removing…") {
+    fun removeImage(key: String) = work("正在移除…") {
         withContext(Dispatchers.IO) { edits.removeImage(key) }
         null
     }
 
-    fun resetSurfaces(names: Set<String>) = work("Resetting…") {
+    fun resetSurfaces(names: Set<String>) = work("正在重置…") {
         withContext(Dispatchers.IO) {
             val prefixes = EditSurfaces.all.filter { it.first in names }.flatMap { it.second }
             edits.reset(prefixes)
-            if ("App icons" in names) edits.blob(ThemeBuilder.ICON_PACK_BLOB).delete()
+            if ("应用图标" in names) edits.blob(ThemeBuilder.ICON_PACK_BLOB).delete()
         }
-        "Reset ${names.size} surface(s)"
+        "已重置 ${names.size} 个界面项"
     }
 
     // ---- presets ----
 
-    fun savePreset(name: String) = work("Saving preset…") {
-        if (name.isBlank()) error("Enter a name first")
+    fun savePreset(name: String) = work("正在保存预设…") {
+        if (name.isBlank()) error("请先输入名称")
         withContext(Dispatchers.IO) { edits.savePreset(name.trim()) }
-        "Preset saved"
+        "预设已保存"
     }
 
-    fun applyPreset(name: String) = work("Applying preset…") {
+    fun applyPreset(name: String) = work("正在应用预设…") {
         withContext(Dispatchers.IO) { edits.applyPreset(name) }
-        "Preset applied"
+        "预设已应用"
     }
 
-    fun deletePreset(name: String) = work("Deleting…") {
+    fun deletePreset(name: String) = work("正在删除…") {
         withContext(Dispatchers.IO) { edits.deletePreset(name) }
         null
     }
 
     // ---- wallpapers ----
 
-    fun setWallpaper(uri: Uri, lock: Boolean) = work("Saving wallpaper…") {
+    fun setWallpaper(uri: Uri, lock: Boolean) = work("正在保存壁纸…") {
         withContext(Dispatchers.IO) {
             val bmp = decodeCapped(uri, 3200)
             val path = if (lock) ThemeProject.LOCK_WALLPAPER else ThemeProject.WALLPAPER
@@ -327,10 +327,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             bmp.compress(Bitmap.CompressFormat.JPEG, 95, out)
             project.write(path, out.toByteArray())
         }
-        if (lock) "Lock screen wallpaper set" else "Home wallpaper set"
+        if (lock) "已设置锁屏壁纸" else "已设置主屏幕壁纸"
     }
 
-    fun removeWallpaper(lock: Boolean) = work("Removing…") {
+    fun removeWallpaper(lock: Boolean) = work("正在移除…") {
         withContext(Dispatchers.IO) {
             project.remove(if (lock) ThemeProject.LOCK_WALLPAPER else ThemeProject.WALLPAPER)
         }
@@ -341,46 +341,46 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
      * Sets the theme's wallpapers the normal Android way. They survive even if
      * HyperOS later resets the rest of the theme.
      */
-    fun applyWallpapersNow() = work("Setting wallpaper…") {
+    fun applyWallpapersNow() = work("正在设置壁纸…") {
         withContext(Dispatchers.IO) {
             val wm = WallpaperManager.getInstance(ctx)
             val home = project.file(ThemeProject.WALLPAPER)
             val lock = project.file(ThemeProject.LOCK_WALLPAPER)
-            if (!home.exists() && !lock.exists()) error("Choose a wallpaper first")
+            if (!home.exists() && !lock.exists()) error("请先选择壁纸")
             if (home.exists()) home.inputStream().use { wm.setStream(it, null, true, WallpaperManager.FLAG_SYSTEM) }
             val lockSrc = if (lock.exists()) lock else home
             lockSrc.inputStream().use { wm.setStream(it, null, true, WallpaperManager.FLAG_LOCK) }
         }
-        "Wallpaper set. It stays even if the rest of the theme is reset."
+        "壁纸已设置。即使主题的其余部分被重置，它也会保留。"
     }
 
     // ---- fonts ----
 
-    fun setFont(uri: Uri) = work("Adding font…") {
+    fun setFont(uri: Uri) = work("正在添加字体…") {
         val bytes = withContext(Dispatchers.IO) {
-            ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Can't read that font")
+            ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("无法读取该字体")
         }
         installFont(bytes)
-        "Font set to ${ctx.displayNameOf(uri)}"
+        "字体已设置为 ${ctx.displayNameOf(uri)}"
     }
 
-    fun setSystemFont(file: File) = work("Adding font…") {
+    fun setSystemFont(file: File) = work("正在添加字体…") {
         installFont(withContext(Dispatchers.IO) { file.readBytes() })
-        "Font set to ${file.nameWithoutExtension}"
+        "字体已设置为 ${file.nameWithoutExtension}"
     }
 
     private suspend fun installFont(bytes: ByteArray) = withContext(Dispatchers.IO) {
         // Reject non-fonts before they end up in a theme that breaks text rendering.
         val tmp = File(ctx.cacheDir, "font_check.ttf").apply { writeBytes(bytes) }
         runCatching { android.graphics.Typeface.Builder(tmp).build() }.getOrNull()
-            ?: error("Please select a valid TrueType font (.ttf)")
+            ?: error("请选择有效的 TrueType 字体（.ttf）")
         tmp.delete()
         ThemeProject.FONT_FILES.forEach { project.write(it, bytes) }
     }
 
     // ---- preview images ----
 
-    fun addPreview(kind: String, uri: Uri) = work("Adding preview…") {
+    fun addPreview(kind: String, uri: Uri) = work("正在添加预览图片…") {
         withContext(Dispatchers.IO) {
             val dir = project.file("preview").apply { mkdirs() }
             val n = (0..50).first { !File(dir, "preview_${kind}_$it.jpg").exists() && !File(dir, "preview_${kind}_$it.png").exists() }
@@ -388,17 +388,17 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             decodeCapped(uri, 1600).compress(Bitmap.CompressFormat.JPEG, 92, out)
             project.write("preview/preview_${kind}_$n.jpg", out.toByteArray())
         }
-        "Preview added"
+        "预览图片已添加"
     }
 
-    fun removePath(path: String) = work("Removing…") {
+    fun removePath(path: String) = work("正在移除…") {
         withContext(Dispatchers.IO) { project.remove(path) }
         null
     }
 
-    fun removeComponent(name: String) = work("Removing…") {
+    fun removeComponent(name: String) = work("正在移除…") {
         withContext(Dispatchers.IO) { project.remove(name) }
-        "Removed ${ThemeProject.labelFor(name)}"
+        "已移除${ThemeProject.labelFor(name)}"
     }
 
     // ---- fingerprint ----
@@ -409,7 +409,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     private fun fod(): Fod = _state.value.fod ?: Fod.read(ctx)
     private fun pct(key: String, default: Int) = edits.get(key)?.toIntOrNull() ?: default
 
-    fun setFingerIcon(uri: Uri) = work("Saving fingerprint icon…") {
+    fun setFingerIcon(uri: Uri) = work("正在保存指纹图标…") {
         withContext(Dispatchers.IO) {
             edits.setImage(FINGER_ICON_SRC, decodeCapped(uri, 1024).png())
             renderFingerIcon()
@@ -425,7 +425,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun removeFingerIcon() = work("Removing…") {
+    fun removeFingerIcon() = work("正在移除…") {
         withContext(Dispatchers.IO) { edits.reset(listOf(FINGER_ICON_SRC, FINGER_ICON_SIZE, Catalog.FINGER_ICON)) }
         null
     }
@@ -451,20 +451,20 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         edits.setImage(Catalog.FINGER_ICON, Generators.fitSquare(src, size).png())
     }
 
-    fun setFingerAnimation(uri: Uri, effect: Generators.FingerEffect) = work("Making animation…") {
+    fun setFingerAnimation(uri: Uri, effect: Generators.FingerEffect) = work("正在制作动画…") {
         withContext(Dispatchers.IO) {
             val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: error("This image could not be read. Try another picture or GIF.")
+                ?: error("无法读取此图片。请尝试其他图片或 GIF。")
             val sources = gifFrames(bytes) ?: listOf(
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    ?: error("This image could not be read. Try another picture or GIF."),
+                    ?: error("无法读取此图片。请尝试其他图片或 GIF。"),
             )
             edits.reset(listOf("finger.src.anim."))
             sources.forEachIndexed { i, b -> edits.setImage("finger.src.anim.$i", Generators.fitSquare(b, 720).png()) }
             edits.set("finger.anim", effect.name)
             renderFingerAnimation()
         }
-        "Unlock animation set"
+        "解锁动画已设置"
     }
 
     fun setFingerAnimOptions(effect: Generators.FingerEffect? = null, percent: Int? = null, colors: Int? = null) {
@@ -497,15 +497,15 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         ShizukuShell.run("settings get system is_theme_fod_animation").text.trim() == "1"
     }.getOrNull()
 
-    fun setThemeFodAnimation(on: Boolean) = work("Updating…") {
+    fun setThemeFodAnimation(on: Boolean) = work("正在更新…") {
         withContext(Dispatchers.IO) {
-            if (!ShizukuShell.isReady(ctx)) error("Connect Shizuku first")
+            if (!ShizukuShell.isReady(ctx)) error("请先连接 Shizuku")
             ShizukuShell.check("settings put system is_theme_fod_animation ${if (on) 1 else 0}")
         }
-        if (on) "Theme unlock animation on. Lock the screen and touch the sensor to try it." else "Back to the animation chosen in Settings"
+        if (on) "主题解锁动画已开启。锁定屏幕并触摸传感器即可试用。" else "已恢复为“设置”中选择的动画"
     }
 
-    fun clearFingerAnimation() = work("Removing…") {
+    fun clearFingerAnimation() = work("正在移除…") {
         withContext(Dispatchers.IO) { edits.reset(listOf("finger.anim", "finger.src.anim.", FINGER_ANIM_SIZE)) }
         null
     }
@@ -525,21 +525,21 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- sounds ----
 
-    fun setSound(kind: String, uri: Uri) = work("Adding sound…") {
+    fun setSound(kind: String, uri: Uri) = work("正在添加声音…") {
         withContext(Dispatchers.IO) {
             val ext = audioExtension(ctx.contentResolver.getType(uri), ctx.displayNameOf(uri))
-            ctx.contentResolver.openInputStream(uri)?.use { project.setSound(kind, it, ext) } ?: error("Can't read that file")
+            ctx.contentResolver.openInputStream(uri)?.use { project.setSound(kind, it, ext) } ?: error("无法读取该文件")
         }
-        "${ThemeProject.SOUNDS[kind]} set"
+        "已设置${ThemeProject.SOUNDS[kind]}"
     }
 
-    fun removeSound(kind: String) = work("Removing…") {
+    fun removeSound(kind: String) = work("正在移除…") {
         withContext(Dispatchers.IO) { project.removeSound(kind) }
         null
     }
 
     /** Copies the phone's current ringtone, notification and alarm sounds into the theme. */
-    fun useCurrentSounds() = work("Copying your sounds…") {
+    fun useCurrentSounds() = work("正在复制当前声音…") {
         val types = mapOf(
             "ringtone" to android.media.RingtoneManager.TYPE_RINGTONE,
             "notification" to android.media.RingtoneManager.TYPE_NOTIFICATION,
@@ -556,8 +556,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 if (!ok) missed += ThemeProject.SOUNDS[kind]!!
             }
         }
-        if (missed.isEmpty()) "Your current sounds are now part of the theme"
-        else "Copied what Android allows. Pick these by hand: ${missed.joinToString(", ")}"
+        if (missed.isEmpty()) "当前声音现已加入主题"
+        else "已复制 Android 允许复制的声音。请手动选择以下声音：${missed.joinToString("、")}"
     }
 
     private fun audioExtension(mime: String?, name: String): String = when {
@@ -575,8 +575,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val (restored, failed) = withContext(Dispatchers.IO) { SoundGuard.restore(ctx) }
             val msg = listOfNotNull(
-                restored.takeIf { it.isNotEmpty() }?.let { "Put back sound settings the theme reset: ${it.joinToString(", ")}." },
-                failed.takeIf { it.isNotEmpty() }?.let { "Couldn't restore ${it.joinToString(", ")} — allow Modify system settings or connect Shizuku." },
+                restored.takeIf { it.isNotEmpty() }?.let { "已恢复被主题重置的声音设置：${it.joinToString("、")}。" },
+                failed.takeIf { it.isNotEmpty() }?.let { "无法恢复 ${it.joinToString("、")}——请允许“修改系统设置”或连接 Shizuku。" },
             ).joinToString(" ")
             if (msg.isNotEmpty()) _state.update { it.copy(message = msg) }
         }
@@ -586,10 +586,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val mixFile get() = File(ctx.cacheDir, "mix.mtz")
 
-    fun openForMix(uri: Uri) = work("Reading theme…") {
+    fun openForMix(uri: Uri) = work("正在读取主题…") {
         val comps = withContext(Dispatchers.IO) {
             ctx.contentResolver.openInputStream(uri)?.use { input -> mixFile.outputStream().use { input.copyTo(it) } }
-                ?: error("Can't read that file")
+                ?: error("无法读取该文件")
             java.util.zip.ZipFile(mixFile).use { z ->
                 z.entries().toList().filter { !it.isDirectory && it.name != ThemeProject.DESCRIPTION }
                     .groupBy { it.name.substringBefore('/') }
@@ -598,13 +598,13 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         _state.update { it.copy(mixComponents = comps, mixName = ctx.displayNameOf(uri)) }
-        if (comps.isEmpty()) "That theme has nothing to take" else null
+        if (comps.isEmpty()) "此主题没有可取用的内容" else null
     }
 
-    fun copyMix(names: Set<String>) = work("Copying…") {
+    fun copyMix(names: Set<String>) = work("正在复制…") {
         withContext(Dispatchers.IO) { java.util.zip.ZipFile(mixFile).use { project.copyComponents(it, names) } }
         _state.update { it.copy(mixComponents = null, mixName = null) }
-        "Added ${names.size} part(s) from the other theme"
+        "已从另一主题添加 ${names.size} 个部分"
     }
 
     fun closeMix() = _state.update { it.copy(mixComponents = null, mixName = null) }
@@ -619,7 +619,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun removeAdvancedValue(v: AdvancedEdits.Value) =
         setValue(AdvancedEdits.VALUES_KEY, AdvancedEdits.encodeValues(AdvancedEdits.values(edits.load()) - v))
 
-    fun addAdvancedPicture(component: String, name: String, uri: Uri) = work("Saving picture…") {
+    fun addAdvancedPicture(component: String, name: String, uri: Uri) = work("正在保存图片…") {
         withContext(Dispatchers.IO) {
             val key = "adv.img.${component}.${name}".replace(Regex("[^A-Za-z0-9._]"), "_")
             edits.setImage(key, decodeCapped(uri, 2048).png())
@@ -630,7 +630,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         null
     }
 
-    fun removeAdvancedPicture(p: AdvancedEdits.Picture) = work("Removing…") {
+    fun removeAdvancedPicture(p: AdvancedEdits.Picture) = work("正在移除…") {
         withContext(Dispatchers.IO) {
             edits.removeImage(p.imageKey)
             edits.set(AdvancedEdits.PICTURES_KEY, AdvancedEdits.encodePictures(AdvancedEdits.pictures(edits.load()) - p))
@@ -652,32 +652,32 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Saves into Download under [fileName]. */
-    fun export(fileName: String) = work("Building theme…") {
+    fun export(fileName: String) = work("正在构建主题…") {
         val saved = withContext(Dispatchers.IO) { ThemeApplier.publish(ctx, buildMtz(fileName)) }
-        "Saved to ${saved.absolutePath}"
+        "已保存到 ${saved.absolutePath}"
     }
 
     /** Saves to a location the user picked with the system "Save as" screen. */
-    fun exportTo(target: Uri) = work("Building theme…") {
+    fun exportTo(target: Uri) = work("正在构建主题…") {
         withContext(Dispatchers.IO) {
             try {
                 val mtz = buildMtz(ctx.displayNameOf(target))
                 ctx.contentResolver.openOutputStream(target, "wt")?.use { os -> mtz.inputStream().use { it.copyTo(os) } }
-                    ?: error("This folder cannot be written to. Please choose a different one.")
+                    ?: error("无法写入此文件夹。请选择其他文件夹。")
             } catch (t: Throwable) {
                 // The system already created the (empty) file; don't leave it behind.
                 runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, target) }
                 throw t
             }
         }
-        "Saved as ${ctx.displayNameOf(target)}"
+        "已另存为 ${ctx.displayNameOf(target)}"
     }
 
-    fun apply(launchContext: Context, keep: Boolean) = work("Building theme…") {
+    fun apply(launchContext: Context, keep: Boolean) = work("正在构建主题…") {
         // HyperOS 3's Themes app dropped the direct "apply this file" entry point, so
         // the theme goes into its own store instead and is applied from My themes.
         if (!ThemeApplier.hasThemeManager(ctx)) {
-            if (!ShizukuShell.isReady(ctx)) error("On this HyperOS version themes are installed through Shizuku. Connect Shizuku first.")
+            if (!ShizukuShell.isReady(ctx)) error("此 HyperOS 版本需要通过 Shizuku 安装主题。请先连接 Shizuku。")
             val mtz = withContext(Dispatchers.IO) { buildMtz() }
             withContext(Dispatchers.IO) { ThemeStore.install(mtz, _state.value.meta) }
             if (keep) {
@@ -686,7 +686,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             }
             _state.update { it.copy(justInstalled = _state.value.meta.title) }
             openThemesApp(launchContext)
-            return@work "Installed. In Themes, open My account → Themes, tap “${_state.value.meta.title}” and tap Apply."
+            return@work "已安装。请在“主题”中打开“我的账号”→“主题”，点按“${_state.value.meta.title}”，然后点按“应用”。"
         }
         val mtz = withContext(Dispatchers.IO) { buildMtz() }
         val published = withContext(Dispatchers.IO) { ThemeApplier.publishTemp(ctx, mtz, APPLY_COPY) }
@@ -700,9 +700,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         withContext(Dispatchers.IO) { SoundGuard.snapshot(ctx) }
         when (val result = ThemeApplier.launch(launchContext, mtz, published)) {
             is ApplyResult.Launched ->
-                if (keep) "Sent to the theme manager — the keeper will re-apply it after reboots"
-                else "Sent to the theme manager"
-            is ApplyResult.NoHandler -> "No theme manager found. Saved to ${result.exportedTo.absolutePath}"
+                if (keep) "已发送到主题管理器——守护会在重启后重新应用主题"
+                else "已发送到主题管理器"
+            is ApplyResult.NoHandler -> "未找到主题管理器。已保存到 ${result.exportedTo.absolutePath}"
         }
     }
 

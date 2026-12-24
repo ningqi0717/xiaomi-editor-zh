@@ -35,9 +35,9 @@ import app.xeditor.ui.KeeperScreen
 import app.xeditor.ui.theme.XEditorTheme
 
 private enum class Tab(val label: String, val icon: ImageVector) {
-    EDITOR("Editor", Icons.Outlined.Palette),
-    BOOT("Boot animation", Icons.Outlined.PlayCircle),
-    KEEPER("Keeper", Icons.Outlined.Shield),
+    EDITOR("编辑器", Icons.Outlined.Palette),
+    BOOT("开机动画", Icons.Outlined.PlayCircle),
+    KEEPER("守护", Icons.Outlined.Shield),
 }
 
 class MainActivity : ComponentActivity() {

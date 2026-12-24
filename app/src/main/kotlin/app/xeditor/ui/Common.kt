@@ -91,7 +91,7 @@ fun StatusBanner(busy: String?, message: String?, onDismiss: () -> Unit) {
             )
             if (busy == null) {
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Dismiss")
+                    Icon(Icons.Default.Close, contentDescription = "关闭")
                 }
             }
         }

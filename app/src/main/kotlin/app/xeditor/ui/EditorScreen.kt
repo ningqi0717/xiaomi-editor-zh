@@ -82,36 +82,36 @@ import app.xeditor.project.Catalog
 import app.xeditor.util.formatSize
 
 private enum class Page(val title: String, val icon: ImageVector, val surface: String?) {
-    WALLPAPER("Wallpaper & lock screen", Icons.Outlined.Wallpaper, null),
-    ICONS("App icons", Icons.Outlined.Apps, "App icons"),
-    LAUNCHER("Launcher", Icons.Outlined.Home, "Launcher"),
-    RECENTS("Recents background", Icons.Outlined.ViewCarousel, "Recents background"),
-    PALETTE("Theme palette", Icons.Outlined.Palette, "Theme palette"),
-    STATUS("Status bar", Icons.Outlined.SignalCellularAlt, "Status bar"),
-    NOTIFICATIONS("Notifications panel", Icons.Outlined.Notifications, "Notifications panel"),
-    SYSCOLORS("System colours", Icons.Outlined.Contrast, "System colours"),
-    VOLUME("Volume dialog", Icons.Outlined.VolumeUp, "Volume dialog"),
-    NAVBAR("Navigation bar", Icons.Outlined.Navigation, "Navigation bar"),
-    FINGERPRINT("Fingerprint", Icons.Outlined.Fingerprint, "Fingerprint"),
-    HIDE("Hide elements", Icons.Outlined.VisibilityOff, "Hidden elements"),
-    FONTS("Fonts", Icons.Outlined.TextFields, null),
-    APPS("Apps", Icons.Outlined.Widgets, "Apps"),
-    SOUNDS("Sounds", Icons.Outlined.MusicNote, null),
-    BOOT("Boot animation", Icons.Outlined.PlayCircle, null),
-    DESCRIPTION("Description", Icons.Outlined.Description, null),
-    PREVIEW_ALL("Preview theme", Icons.Outlined.Visibility, null),
-    PREVIEW("Preview images", Icons.Outlined.PhotoLibrary, null),
-    PRESETS("Presets & reset", Icons.Outlined.SettingsSuggest, null),
-    CONTENTS("Everything in theme", Icons.Outlined.Inventory2, null),
-    MIX("Mix & match", Icons.Outlined.Layers, null),
-    ADVANCED("Advanced", Icons.Outlined.Code, "Advanced"),
+    WALLPAPER("壁纸与锁屏", Icons.Outlined.Wallpaper, null),
+    ICONS("应用图标", Icons.Outlined.Apps, "应用图标"),
+    LAUNCHER("桌面", Icons.Outlined.Home, "桌面"),
+    RECENTS("最近任务背景", Icons.Outlined.ViewCarousel, "最近任务背景"),
+    PALETTE("主题调色板", Icons.Outlined.Palette, "主题调色板"),
+    STATUS("状态栏", Icons.Outlined.SignalCellularAlt, "状态栏"),
+    NOTIFICATIONS("通知栏", Icons.Outlined.Notifications, "通知栏"),
+    SYSCOLORS("系统颜色", Icons.Outlined.Contrast, "系统颜色"),
+    VOLUME("音量面板", Icons.Outlined.VolumeUp, "音量面板"),
+    NAVBAR("导航栏", Icons.Outlined.Navigation, "导航栏"),
+    FINGERPRINT("指纹", Icons.Outlined.Fingerprint, "指纹"),
+    HIDE("隐藏元素", Icons.Outlined.VisibilityOff, "隐藏元素"),
+    FONTS("字体", Icons.Outlined.TextFields, null),
+    APPS("应用", Icons.Outlined.Widgets, "应用"),
+    SOUNDS("声音", Icons.Outlined.MusicNote, null),
+    BOOT("开机动画", Icons.Outlined.PlayCircle, null),
+    DESCRIPTION("描述", Icons.Outlined.Description, null),
+    PREVIEW_ALL("预览主题", Icons.Outlined.Visibility, null),
+    PREVIEW("预览图片", Icons.Outlined.PhotoLibrary, null),
+    PRESETS("预设与重置", Icons.Outlined.SettingsSuggest, null),
+    CONTENTS("主题全部内容", Icons.Outlined.Inventory2, null),
+    MIX("混搭", Icons.Outlined.Layers, null),
+    ADVANCED("高级", Icons.Outlined.Code, "高级"),
 }
 
 private val SECTIONS = listOf(
-    "Home & lock screen" to listOf(Page.WALLPAPER, Page.ICONS, Page.LAUNCHER, Page.RECENTS),
-    "System UI" to listOf(Page.PALETTE, Page.STATUS, Page.NOTIFICATIONS, Page.SYSCOLORS, Page.VOLUME, Page.NAVBAR, Page.FINGERPRINT, Page.HIDE),
-    "Apps, fonts, sounds & boot" to listOf(Page.FONTS, Page.APPS, Page.SOUNDS, Page.BOOT),
-    "Theme details" to listOf(Page.PREVIEW_ALL, Page.DESCRIPTION, Page.PREVIEW, Page.PRESETS, Page.CONTENTS, Page.MIX, Page.ADVANCED),
+    "主屏幕与锁屏" to listOf(Page.WALLPAPER, Page.ICONS, Page.LAUNCHER, Page.RECENTS),
+    "系统界面" to listOf(Page.PALETTE, Page.STATUS, Page.NOTIFICATIONS, Page.SYSCOLORS, Page.VOLUME, Page.NAVBAR, Page.FINGERPRINT, Page.HIDE),
+    "应用、字体、声音与开机" to listOf(Page.FONTS, Page.APPS, Page.SOUNDS, Page.BOOT),
+    "主题详情" to listOf(Page.PREVIEW_ALL, Page.DESCRIPTION, Page.PREVIEW, Page.PRESETS, Page.CONTENTS, Page.MIX, Page.ADVANCED),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -168,24 +168,24 @@ fun EditorScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(if (state.hasProject) state.meta.title else "Theme editor", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = { Text(if (state.hasProject) state.meta.title else "主题编辑器", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             actions = {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Menu") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "菜单") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Open .mtz…") }, leadingIcon = { Icon(Icons.Outlined.FolderOpen, null) },
+                        text = { Text("打开 .mtz…") }, leadingIcon = { Icon(Icons.Outlined.FolderOpen, null) },
                         onClick = { menu = false; openMtz.launch(arrayOf("*/*")) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Installed themes (Shizuku)") }, leadingIcon = { Icon(Icons.Outlined.Palette, null) },
+                        text = { Text("已安装的主题（Shizuku）") }, leadingIcon = { Icon(Icons.Outlined.Palette, null) },
                         onClick = { menu = false; vm.listInstalled() },
                     )
                     DropdownMenuItem(
-                        text = { Text("Themes in a folder…") }, leadingIcon = { Icon(Icons.Outlined.Image, null) },
+                        text = { Text("文件夹中的主题…") }, leadingIcon = { Icon(Icons.Outlined.Image, null) },
                         onClick = { menu = false; openFolder.launch(null) },
                     )
                     DropdownMenuItem(
-                        text = { Text("New blank theme") }, leadingIcon = { Icon(Icons.Outlined.NoteAdd, null) },
+                        text = { Text("新建空白主题") }, leadingIcon = { Icon(Icons.Outlined.NoteAdd, null) },
                         onClick = { menu = false; vm.newTheme() },
                     )
                 }
@@ -211,7 +211,7 @@ fun EditorScreen(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) { StatusBanner(state.busy, state.message, vm::dismissMessage) }
             if (state.justInstalled != null && state.busy == null) item(span = { GridItemSpan(maxLineSpan) }) {
-                FilledTonalButton(onClick = { vm.openThemesApp(ctx) }, modifier = Modifier.fillMaxWidth()) { Text("Open the Themes app") }
+                FilledTonalButton(onClick = { vm.openThemesApp(ctx) }, modifier = Modifier.fillMaxWidth()) { Text("打开主题应用") }
             }
             for ((title, pages) in SECTIONS) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -225,16 +225,16 @@ fun EditorScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     if (state.canApplyDirectly)
-                        "HyperOS resets themes it didn't sell, usually within a few hours or after a reboot. Use Apply & keep and the Keeper tab puts yours back automatically."
-                    else "This HyperOS version's Themes app only applies themes that carry a Xiaomi licence, and removes others when you tap Apply. " +
-                        "Without root, the last step has to go through MIUI Theme Editor, which writes those licences.",
+                        "HyperOS 会重置非商店提供的主题，通常在几小时内或重启后生效。使用“应用并保持”，守护页会自动帮你恢复。"
+                    else "此版本的 HyperOS 主题应用只会应用带有小米许可的主题，其他主题在点击“应用”后会被移除。" +
+                        "没有 root 权限时，最后一步必须通过 MIUI Theme Editor 完成，由它写入相应许可。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
             if (state.editedSurfaces.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    "Edited: " + state.editedSurfaces.joinToString(", "),
+                    "已编辑：" + state.editedSurfaces.joinToString("、"),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -245,17 +245,17 @@ fun EditorScreen(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(onClick = { showExport = true }, enabled = state.busy == null) { Text("Export") }
+                OutlinedButton(onClick = { showExport = true }, enabled = state.busy == null) { Text("导出") }
                 if (state.canApplyDirectly) {
-                    FilledTonalButton(onClick = { vm.apply(ctx, keep = false) }, enabled = state.busy == null) { Text("Apply") }
+                    FilledTonalButton(onClick = { vm.apply(ctx, keep = false) }, enabled = state.busy == null) { Text("应用") }
                     Button(onClick = { vm.apply(ctx, keep = true) }, enabled = state.busy == null, modifier = Modifier.weight(1f)) {
-                        Text("Apply & keep")
+                        Text("应用并保持")
                     }
                 } else {
                     Button(
                         onClick = { vm.handOffToThemeEditor(ctx) }, enabled = state.busy == null && state.hasThemeEditor,
                         modifier = Modifier.weight(1f),
-                    ) { Text(if (state.hasThemeEditor) "Install via Theme Editor" else "Apply unavailable") }
+                    ) { Text(if (state.hasThemeEditor) "用主题编辑器安装" else "无法应用") }
                 }
             }
         }
@@ -301,19 +301,19 @@ private fun PickTheme(state: EditorState, vm: EditorViewModel, onOpen: () -> Uni
     ) {
         item { StatusBanner(state.busy, state.message, vm::dismissMessage) }
         item { Icon(Icons.Outlined.Brush, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary) }
-        item { Text("Make a HyperOS theme", style = MaterialTheme.typography.headlineSmall) }
+        item { Text("制作 HyperOS 主题", style = MaterialTheme.typography.headlineSmall) }
         item {
             Text(
-                "Open a .mtz to edit it, pick one from a folder (like MIUI/theme or Download), or start from scratch. " +
-                    "Then edit its icons, fonts, wallpaper, colours and boot animation before exporting it.",
+                "打开 .mtz 进行编辑，从文件夹（如 MIUI/theme 或 Download）中选择一个，或从零开始。" +
+                    "然后编辑图标、字体、壁纸、颜色和开机动画，再将其导出。",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
             )
         }
         if (state.shizuku != app.xeditor.shizuku.ShizukuShell.Status.READY) item {
             ShizukuCard(
                 state.shizuku,
-                "Since Android 11 the themes already on your phone live in a folder apps can't read. " +
-                    "Shizuku gives access, so you can edit installed themes and install yours straight into the Themes app.",
+                "从 Android 11 起，手机上已有的主题存放在应用无法读取的文件夹中。" +
+                    "Shizuku 可授予访问权限，让你编辑已安装的主题，并将自己的主题直接安装到主题应用。",
                 vm::requestShizuku,
             )
         }
@@ -321,11 +321,11 @@ private fun PickTheme(state: EditorState, vm: EditorViewModel, onOpen: () -> Uni
             Button(
                 onClick = vm::listInstalled, modifier = Modifier.fillMaxWidth(),
                 enabled = state.shizuku == app.xeditor.shizuku.ShizukuShell.Status.READY,
-            ) { Text("Pick an installed theme") }
+            ) { Text("选择已安装主题") }
         }
         val installed = state.installedThemes.orEmpty()
         if (installed.isNotEmpty()) {
-            item { Text("Installed themes", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth()) }
+            item { Text("已安装的主题", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth()) }
             items(installed.size) { i ->
                 val t = installed[i]
                 Row(
@@ -337,23 +337,23 @@ private fun PickTheme(state: EditorState, vm: EditorViewModel, onOpen: () -> Uni
                     Column(Modifier.weight(1f)) {
                         Text(t.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            listOfNotNull(t.designer.ifBlank { null }, if (t.ours) "installed by Xiaomi Editor" else null).joinToString(" · "),
+                            listOfNotNull(t.designer.ifBlank { null }, if (t.ours) "由小米编辑器安装" else null).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (t.ours) IconButton(onClick = { vm.uninstallInstalled(t) }) {
-                        Icon(androidx.compose.material.icons.Icons.Outlined.Delete, "Remove ${t.title}")
+                        Icon(androidx.compose.material.icons.Icons.Outlined.Delete, "移除 ${t.title}")
                     }
-                    Text("Edit", color = MaterialTheme.colorScheme.primary)
+                    Text("编辑", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
-        item { OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text("Open .mtz") } }
-        item { FilledTonalButton(onClick = onFolder, modifier = Modifier.fillMaxWidth()) { Text("Pick a theme from a folder") } }
-        item { OutlinedButton(onClick = vm::newTheme, modifier = Modifier.fillMaxWidth()) { Text("Start from scratch") } }
+        item { OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text("打开 .mtz") } }
+        item { FilledTonalButton(onClick = onFolder, modifier = Modifier.fillMaxWidth()) { Text("从文件夹选择主题") } }
+        item { OutlinedButton(onClick = vm::newTheme, modifier = Modifier.fillMaxWidth()) { Text("从零开始") } }
         val folder = state.folderThemes.orEmpty()
         if (folder.isNotEmpty()) {
-            item { Text("Themes in that folder", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth()) }
+            item { Text("该文件夹中的主题", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth()) }
             items(folder.size) { i ->
                 val t = folder[i]
                 Row(
@@ -366,12 +366,12 @@ private fun PickTheme(state: EditorState, vm: EditorViewModel, onOpen: () -> Uni
                         Text(t.name, style = MaterialTheme.typography.bodyLarge)
                         Text(formatSize(t.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("Edit", color = MaterialTheme.colorScheme.primary)
+                    Text("编辑", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
         if (state.hasProject && (state.folderThemes != null || state.installedThemes != null)) {
-            item { OutlinedButton(onClick = vm::closeFolder) { Text("Back to current theme") } }
+            item { OutlinedButton(onClick = vm::closeFolder) { Text("返回当前主题") } }
         }
     }
 }
@@ -386,7 +386,7 @@ private fun ExportDialog(state: EditorState, vm: EditorViewModel, onClose: () ->
     }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Export or install") },
+        title = { Text("导出或安装") },
         text = {
             androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
@@ -396,55 +396,55 @@ private fun ExportDialog(state: EditorState, vm: EditorViewModel, onClose: () ->
                             vm.updateMeta(m.copy(title = t))
                             if (!fileNameTouched) fileName = vm.safeFileName(t)
                         },
-                        label = { Text("Name in the Themes app") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("主题应用中的名称") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 item {
                     androidx.compose.material3.OutlinedTextField(
                         m.designer, { vm.updateMeta(m.copy(designer = it, author = it)) },
-                        label = { Text("Designer") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("设计者") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 item {
                     androidx.compose.material3.OutlinedTextField(
                         fileName, { fileName = it; fileNameTouched = true },
-                        label = { Text("File name") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("文件名") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                item { Text("In this theme", style = MaterialTheme.typography.titleSmall) }
+                item { Text("此主题包含", style = MaterialTheme.typography.titleSmall) }
                 item {
                     val parts = state.components.map { it.label }
                     Text(
-                        (if (parts.isEmpty()) "• Theme info only" else parts.joinToString("\n") { "• $it" }) + "\n" +
-                            if (state.editedSurfaces.isEmpty()) "Nothing has been edited, so the theme is exported exactly as it was."
-                            else "Your changes to: " + state.editedSurfaces.joinToString(", "),
+                        (if (parts.isEmpty()) "• 仅主题信息" else parts.joinToString("\n") { "• $it" }) + "\n" +
+                            if (state.editedSurfaces.isEmpty()) "尚未编辑任何内容，因此主题将按原样导出。"
+                            else "你的更改涉及：" + state.editedSurfaces.joinToString("、"),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 item {
                     val ready = state.shizuku == app.xeditor.shizuku.ShizukuShell.Status.READY
                     Button(onClick = { vm.installToThemesApp(fileName); onClose() }, enabled = ready, modifier = Modifier.fillMaxWidth()) {
-                        Text("Install to Themes app")
+                        Text("安装到主题应用")
                     }
                     Text(
                         when {
-                            !ready -> "Installing needs Shizuku (${state.shizuku.label.lowercase()})."
-                            !state.canApplyDirectly -> "Lists it under My themes. This HyperOS version removes it again when you tap Apply, because it has no Xiaomi licence."
-                            else -> "Lists it under My themes, ready to apply."
+                            !ready -> "安装需要 Shizuku（${state.shizuku.label.lowercase()}）。"
+                            !state.canApplyDirectly -> "会将其列在“我的主题”中。此版本的 HyperOS 会在你点击“应用”后再次将其移除，因为它没有小米许可。"
+                            else -> "会将其列在“我的主题”中，可直接应用。"
                         },
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 item {
                     OutlinedButton(onClick = { saveAs.launch(vm.safeFileName(fileName)) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Save to a folder of my choice…")
+                        Text("保存到我选择的文件夹…")
                     }
                 }
             }
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = { vm.export(fileName); onClose() }) { Text("Save to Download") }
+            androidx.compose.material3.TextButton(onClick = { vm.export(fileName); onClose() }) { Text("保存到“下载”文件夹") }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text("取消") } },
     )
 }

@@ -57,9 +57,9 @@ fun SoundsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     DisposableEffect(Unit) { onDispose { stop() } }
 
     PageScaffold(
-        "Sounds", onBack, state, vm,
-        "A theme can carry its own ringtone, notification and alarm sounds. Applying a theme without them resets yours to the defaults, " +
-            "so include your current ones to keep them.",
+        "声音", onBack, state, vm,
+        "主题可以自带铃声、通知音和闹钟音。应用不带这些声音的主题会把你的声音重置为默认值，" +
+            "因此请将当前使用的声音一并加入，以保留它们。",
     ) {
         item {
             GroupCard(null) {
@@ -69,7 +69,7 @@ fun SoundsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(label, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                file?.let { "${it.name} · ${formatSize(it.length())}" } ?: "Not in this theme (resets to default)",
+                                file?.let { "${it.name} · ${formatSize(it.length())}" } ?: "不在此主题中（将重置为默认值）",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -81,19 +81,19 @@ fun SoundsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                                 }.getOrNull()
                                 playing = kind.takeIf { player.value != null }
                             }
-                        }) { Icon(if (playing == kind) Icons.Outlined.Stop else Icons.Outlined.PlayArrow, if (playing == kind) "Stop" else "Play $label") }
-                        TextButton(onClick = { pendingKind = kind; picker.launch("audio/*") }) { Text(if (file == null) "Choose" else "Change") }
-                        if (file != null) IconButton(onClick = { stop(); vm.removeSound(kind) }) { Icon(Icons.Outlined.DeleteOutline, "Remove $label") }
+                        }) { Icon(if (playing == kind) Icons.Outlined.Stop else Icons.Outlined.PlayArrow, if (playing == kind) "停止" else "播放 $label") }
+                        TextButton(onClick = { pendingKind = kind; picker.launch("audio/*") }) { Text(if (file == null) "选择" else "更换") }
+                        if (file != null) IconButton(onClick = { stop(); vm.removeSound(kind) }) { Icon(Icons.Outlined.DeleteOutline, "移除 $label") }
                     }
                 }
-                FilledTonalButton(onClick = vm::useCurrentSounds, modifier = Modifier.fillMaxWidth()) { Text("Use my current sounds") }
+                FilledTonalButton(onClick = vm::useCurrentSounds, modifier = Modifier.fillMaxWidth()) { Text("使用当前声音") }
             }
         }
         item {
-            GroupCard("Protect sound settings") {
+            GroupCard("保护声音设置") {
                 Text(
-                    "Applying a theme can also reset sound settings like Dolby Atmos. The app saves them right before applying and puts back " +
-                        "anything that changed when you return. Ringtones need Modify system settings (or Shizuku); other sound settings need Shizuku.",
+                    "应用主题还可能重置杜比全景声等声音设置。本应用会在应用前保存这些设置，并在你返回时恢复" +
+                        "所有发生变化的内容。修改铃声需要“修改系统设置”权限（或 Shizuku）；其他声音设置需要 Shizuku。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!state.canGuardSounds) {
@@ -101,9 +101,9 @@ fun SoundsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                         ctx.startActivity(
                             Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         )
-                    }) { Text("Allow restoring ringtones") }
+                    }) { Text("允许恢复铃声") }
                 } else {
-                    Text("Ready.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    Text("已就绪。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -118,14 +118,14 @@ fun MixMatchPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     var chosen by remember(state.mixName) { mutableStateOf(setOf<String>()) }
     val mine = state.components.map { it.name }.toSet()
     PageScaffold(
-        "Mix & match", { vm.closeMix(); onBack() }, state, vm,
-        "Take parts from another theme — its lock screen style, always-on display, alarm screen, clock widgets, super wallpaper, " +
-            "status bar, sounds or anything else — and add them to yours.",
+        "混搭", { vm.closeMix(); onBack() }, state, vm,
+        "从另一个主题中取用所需部分——锁屏样式、息屏显示、闹钟界面、时钟小组件、超级壁纸、" +
+            "状态栏、声音或其他任何内容——并将它们添加到你的主题。",
     ) {
-        item { Button(onClick = { open.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Open another theme (.mtz)…") } }
+        item { Button(onClick = { open.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("打开另一个主题（.mtz）…") } }
         val comps = state.mixComponents
         if (comps != null) {
-            item { Text("Parts of ${state.mixName}", style = MaterialTheme.typography.titleMedium) }
+            item { Text("${state.mixName} 的部分", style = MaterialTheme.typography.titleMedium) }
             items(comps, key = { it.name }) { c ->
                 Row(
                     Modifier.fillMaxWidth().clickable { chosen = if (c.name in chosen) chosen - c.name else chosen + c.name },
@@ -136,7 +136,7 @@ fun MixMatchPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                         Text(c.label, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             (if (c.label != c.name) "${c.name} · " else "") + formatSize(c.sizeBytes) +
-                                if (c.name in mine) " · replaces yours" else "",
+                                if (c.name in mine) " · 将替换现有内容" else "",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -144,7 +144,7 @@ fun MixMatchPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
             }
             item {
                 Button(onClick = { vm.copyMix(chosen) }, enabled = chosen.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
-                    Text("Add ${chosen.size} part(s) to my theme")
+                    Text("将 ${chosen.size} 个部分添加到我的主题")
                 }
             }
         }
@@ -170,21 +170,21 @@ fun AdvancedPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     }
 
     PageScaffold(
-        "Advanced", onBack, state, vm,
-        "Change anything the theme engine supports by its resource name — values go into the app's theme_values.xml, " +
-            "pictures replace drawables. These win over every other screen. Resource names can be read from an app's APK with tools like apktool.",
+        "高级", onBack, state, vm,
+        "按资源名称更改主题引擎支持的任何内容——数值会写入应用的 theme_values.xml，" +
+            "图片会替换 drawable。它们的优先级高于其他所有页面。可使用 apktool 等工具从应用的 APK 中读取资源名称。",
     ) {
         item {
-            GroupCard("Add a value") {
+            GroupCard("添加数值") {
                 ComponentField(component) { component = it }
                 Chips(TYPES, type, { it }) { type = it; value = "" }
-                OutlinedTextField(name, { name = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Resource name") }, singleLine = true)
+                OutlinedTextField(name, { name = it.trim() }, Modifier.fillMaxWidth(), label = { Text("资源名称") }, singleLine = true)
                 when (type) {
-                    "color" -> ColorRow("Value", value.ifBlank { null }) { value = it ?: "" }
+                    "color" -> ColorRow("数值", value.ifBlank { null }) { value = it ?: "" }
                     "bool" -> Chips(listOf("true", "false"), value, { it }) { value = it }
                     else -> OutlinedTextField(
                         value, { value = it }, Modifier.fillMaxWidth(), singleLine = true,
-                        label = { Text(if (type == "dimen") "Value in dp" else "Value") },
+                        label = { Text(if (type == "dimen") "以 dp 为单位的数值" else "数值") },
                     )
                 }
                 Button(
@@ -193,11 +193,11 @@ fun AdvancedPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                         name = ""; value = ""
                     },
                     enabled = component.isNotBlank() && name.isNotBlank() && value.isNotBlank(),
-                ) { Text("Add") }
+                ) { Text("添加") }
             }
         }
         if (values.isNotEmpty()) item {
-            GroupCard("Values (${values.size})") {
+            GroupCard("数值（${values.size}）") {
                 values.forEach { v ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -205,19 +205,19 @@ fun AdvancedPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                             Text("${v.type} · ${v.component}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (v.type == "color") ColorChip(parseArgb(v.value))
-                        IconButton(onClick = { vm.removeAdvancedValue(v) }) { Icon(Icons.Outlined.DeleteOutline, "Remove ${v.name}") }
+                        IconButton(onClick = { vm.removeAdvancedValue(v) }) { Icon(Icons.Outlined.DeleteOutline, "移除 ${v.name}") }
                     }
                 }
             }
         }
         item {
-            GroupCard("Replace a picture") {
+            GroupCard("替换图片") {
                 ComponentField(picComponent) { picComponent = it }
-                OutlinedTextField(picName, { picName = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Drawable name (without .png)") }, singleLine = true)
+                OutlinedTextField(picName, { picName = it.trim() }, Modifier.fillMaxWidth(), label = { Text("drawable 名称（不含 .png）") }, singleLine = true)
                 FilledTonalButton(
                     onClick = { picPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     enabled = picComponent.isNotBlank() && picName.isNotBlank(),
-                ) { Text("Choose picture") }
+                ) { Text("选择图片") }
                 pictures.forEach { p ->
                     ImageRow("${p.name} · ${p.component}", vm.edits.imageFile(p.imageKey), true, state.revision, onPick = {}, onRemove = { vm.removeAdvancedPicture(p) })
                 }
@@ -228,6 +228,6 @@ fun AdvancedPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun ComponentField(value: String, onChange: (String) -> Unit) {
-    OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text("Component (app)") }, singleLine = true)
+    OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { Text("组件（应用）") }, singleLine = true)
     Chips(AdvancedEdits.COMPONENTS, AdvancedEdits.COMPONENTS.firstOrNull { it.first == value }, { it.second }) { onChange(it.first) }
 }

@@ -94,7 +94,7 @@ fun PageScaffold(
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(title) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") } },
         )
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
@@ -133,9 +133,9 @@ fun ColorRow(label: String, value: String?, onChange: (String?) -> Unit) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         ColorChip(c, Modifier.clickable { picking = true })
         if (value != null) {
-            IconButton(onClick = { onChange(null) }) { Icon(Icons.Outlined.Close, "Reset $label") }
+            IconButton(onClick = { onChange(null) }) { Icon(Icons.Outlined.Close, "重置$label") }
         } else {
-            TextButton(onClick = { picking = true }) { Text("Edit") }
+            TextButton(onClick = { picking = true }) { Text("编辑") }
         }
     }
     if (picking) {
@@ -155,8 +155,8 @@ fun ImageRow(label: String, file: File, has: Boolean, revision: Int, onPick: () 
         }
         Spacer(Modifier.width(12.dp))
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = onPick) { Text(if (has) "Change" else "Choose") }
-        if (has) IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, "Remove $label") }
+        TextButton(onClick = onPick) { Text(if (has) "更换" else "选择") }
+        if (has) IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, "移除 $label") }
     }
 }
 
@@ -190,10 +190,10 @@ fun SurfacePage(surface: Surface, state: EditorState, vm: EditorViewModel, onBac
     val pick = rememberImagePicker { key, uri -> vm.setImage(key, uri, maxFor[key] ?: 1440) }
     PageScaffold(surface.title, onBack, state, vm, surface.hint) {
         when (surface.id) {
-            "palette", "syscolors" -> item(key = "preview") { GroupCard("Preview") { ControlCenterPreview(state.edits); PreviewNote() } }
-            "volume" -> item(key = "preview") { GroupCard("Preview") { VolumePreview(state.edits); PreviewNote() } }
-            "navbar" -> item(key = "preview") { GroupCard("Preview") { NavPreview(state.edits) } }
-            "launcher" -> item(key = "preview") { GroupCard("Preview") { HomePreview(state, vm, rows = 4); PreviewNote() } }
+            "palette", "syscolors" -> item(key = "preview") { GroupCard("预览") { ControlCenterPreview(state.edits); PreviewNote() } }
+            "volume" -> item(key = "preview") { GroupCard("预览") { VolumePreview(state.edits); PreviewNote() } }
+            "navbar" -> item(key = "preview") { GroupCard("预览") { NavPreview(state.edits) } }
+            "launcher" -> item(key = "preview") { GroupCard("预览") { HomePreview(state, vm, rows = 4); PreviewNote() } }
         }
         extra()
         for (group in surface.groups) item(key = group.title ?: surface.id) {
@@ -217,8 +217,8 @@ private fun NumberRow(item: NumberItem, value: String?, onChange: (String?) -> U
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(item.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Text(n?.let { "$it${item.unit}" } ?: "Unchanged", color = MaterialTheme.colorScheme.primary)
-            if (n != null) IconButton(onClick = { onChange(null) }) { Icon(Icons.Outlined.Close, "Reset ${item.label}") }
+            Text(n?.let { "$it${item.unit}" } ?: "未更改", color = MaterialTheme.colorScheme.primary)
+            if (n != null) IconButton(onClick = { onChange(null) }) { Icon(Icons.Outlined.Close, "重置${item.label}") }
         }
         Slider(
             value = (n ?: item.default).toFloat(),
@@ -242,19 +242,19 @@ fun WallpaperPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
         pickingLock = lock
         picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
-    PageScaffold("Wallpaper & lock screen", onBack, state, vm) {
+    PageScaffold("壁纸与锁屏", onBack, state, vm) {
         item {
             GroupCard(null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    WallpaperSlot("Home", vm.file(ThemeProject.WALLPAPER), state.revision, Modifier.weight(1f), { pick(false) }, { vm.removeWallpaper(false) })
-                    WallpaperSlot("Lock screen", vm.file(ThemeProject.LOCK_WALLPAPER), state.revision, Modifier.weight(1f), { pick(true) }, { vm.removeWallpaper(true) })
+                    WallpaperSlot("主屏幕", vm.file(ThemeProject.WALLPAPER), state.revision, Modifier.weight(1f), { pick(false) }, { vm.removeWallpaper(false) })
+                    WallpaperSlot("锁屏", vm.file(ThemeProject.LOCK_WALLPAPER), state.revision, Modifier.weight(1f), { pick(true) }, { vm.removeWallpaper(true) })
                 }
-                FilledTonalButton(onClick = vm::applyWallpapersNow, modifier = Modifier.fillMaxWidth()) { Text("Set as phone wallpaper now") }
+                FilledTonalButton(onClick = vm::applyWallpapersNow, modifier = Modifier.fillMaxWidth()) { Text("立即设为壁纸") }
                 Text(
-                    "Set the normal Android way, so it stays even if HyperOS resets the rest of the theme.",
+                    "按 Android 标准方式设置，即使 HyperOS 重置主题的其余部分，壁纸也会保留。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(onClick = { WallpaperLauncher.open(ctx) }) { Text("Browse HyperOS super wallpapers") }
+                TextButton(onClick = { WallpaperLauncher.open(ctx) }) { Text("浏览 HyperOS 超级壁纸") }
             }
         }
     }
@@ -270,12 +270,12 @@ private fun WallpaperSlot(label: String, file: File, revision: Int, modifier: Mo
             contentAlignment = Alignment.Center,
         ) {
             if (thumb != null) Image(thumb, label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Text("None", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else Text("无", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
         Row {
-            TextButton(onClick = onPick) { Text(if (thumb == null) "Choose" else "Change") }
-            if (thumb != null) IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, "Remove $label wallpaper") }
+            TextButton(onClick = onPick) { Text(if (thumb == null) "选择" else "更换") }
+            if (thumb != null) IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, "移除${label}壁纸") }
         }
     }
 }
@@ -286,15 +286,15 @@ private fun WallpaperSlot(label: String, file: File, revision: Int, modifier: Mo
 fun IconsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit, onOpenIconPack: () -> Unit) {
     val e = state.edits
     val pick = rememberImagePicker { key, uri -> vm.setImage(key, uri, Generators.ICON) }
-    PageScaffold("App icons", onBack, state, vm) {
-        item { GroupCard("Preview") { HomePreview(state, vm); PreviewNote() } }
+    PageScaffold("应用图标", onBack, state, vm) {
+        item { GroupCard("预览") { HomePreview(state, vm); PreviewNote() } }
         item {
             GroupCard(null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Remove old icons", style = MaterialTheme.typography.bodyLarge)
+                        Text("移除旧图标", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "Deletes the theme's own app icons, so apps you don't re-theme show their default icon.",
+                            "删除主题自带的应用图标，这样未重新设置图标的应用会显示默认图标。",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -303,19 +303,19 @@ fun IconsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit, onOpe
             }
         }
         item {
-            GroupCard("Icon pack") {
+            GroupCard("图标包") {
                 Text(
-                    if (e["icons.pack"] == "true") "Icon pack icons included" else "Import a whole icon pack, then pick or skip icons app by app.",
+                    if (e["icons.pack"] == "true") "已包含图标包图标" else "导入整个图标包，然后逐个应用选择或跳过图标。",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = onOpenIconPack) { Text(if (e["icons.pack"] == "true") "Edit icons" else "Import icon pack") }
-                    if (e["icons.pack"] == "true") TextButton(onClick = { vm.setValue("icons.pack", null) }) { Text("Remove") }
+                    FilledTonalButton(onClick = onOpenIconPack) { Text(if (e["icons.pack"] == "true") "编辑图标" else "导入图标包") }
+                    if (e["icons.pack"] == "true") TextButton(onClick = { vm.setValue("icons.pack", null) }) { Text("移除") }
                 }
                 HorizontalDivider()
-                Text("Recolour all icon-pack icons", style = MaterialTheme.typography.labelLarge)
-                ColorRow("Icon colour", e["icons.tint"]) { vm.setValue("icons.tint", it) }
-                ColorRow("Background plate", e["icons.plate"]) { vm.setValue("icons.plate", it) }
+                Text("重新着色所有图标包图标", style = MaterialTheme.typography.labelLarge)
+                ColorRow("图标颜色", e["icons.tint"]) { vm.setValue("icons.tint", it) }
+                ColorRow("背景底板", e["icons.plate"]) { vm.setValue("icons.plate", it) }
                 if (e["icons.plate"] != null) {
                     Chips(IconShape.entries, IconShape.entries.firstOrNull { it.name == e["icons.plateShape"] } ?: IconShape.SQUIRCLE, { it.label }) {
                         vm.setValue("icons.plateShape", it.name)
@@ -324,27 +324,27 @@ fun IconsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit, onOpe
             }
         }
         item {
-            GroupCard("Icon mask") {
-                Text("Shape used for apps the theme has no icon for.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GroupCard("图标遮罩") {
+                Text("用于主题未提供图标的应用的形状。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 MaskChooser(e["icons.mask"], onShape = { vm.setValue("icons.mask", it) }, onCustom = { pick("icons.mask.custom"); vm.setValue("icons.mask", "custom") })
-                if (e["icons.mask"] != null && e["icons.mask"] != "custom") ColorRow("Plate behind icons", e["icons.maskPlate"]) { vm.setValue("icons.maskPlate", it) }
-                Text("Folder icon", style = MaterialTheme.typography.labelLarge)
+                if (e["icons.mask"] != null && e["icons.mask"] != "custom") ColorRow("图标后方的底板", e["icons.maskPlate"]) { vm.setValue("icons.maskPlate", it) }
+                Text("文件夹图标", style = MaterialTheme.typography.labelLarge)
                 MaskChooser(e["icons.folder"], onShape = { vm.setValue("icons.folder", it) }, onCustom = { pick("icons.folder.custom"); vm.setValue("icons.folder", "custom") })
-                if (e["icons.folder"] != null && e["icons.folder"] != "custom") ColorRow("Folder colour", e["icons.folderColor"]) { vm.setValue("icons.folderColor", it) }
+                if (e["icons.folder"] != null && e["icons.folder"] != "custom") ColorRow("文件夹颜色", e["icons.folderColor"]) { vm.setValue("icons.folderColor", it) }
             }
         }
         item {
-            GroupCard("Dynamic icons") {
-                Text("Calendar", style = MaterialTheme.typography.labelLarge)
-                Chips(listOf<Generators.CalendarStyle?>(null) + Generators.CalendarStyle.entries, Generators.CalendarStyle.entries.firstOrNull { it.name == e["icons.calendar"] }, { it?.label ?: "Current" }) {
+            GroupCard("动态图标") {
+                Text("日历", style = MaterialTheme.typography.labelLarge)
+                Chips(listOf<Generators.CalendarStyle?>(null) + Generators.CalendarStyle.entries, Generators.CalendarStyle.entries.firstOrNull { it.name == e["icons.calendar"] }, { it?.label ?: "当前" }) {
                     vm.setValue("icons.calendar", it?.name)
                 }
-                Text("Clock", style = MaterialTheme.typography.labelLarge)
-                Chips(listOf<Generators.ClockStyle?>(null) + Generators.ClockStyle.entries, Generators.ClockStyle.entries.firstOrNull { it.name == e["icons.clock"] }, { it?.label ?: "Current" }) {
+                Text("时钟", style = MaterialTheme.typography.labelLarge)
+                Chips(listOf<Generators.ClockStyle?>(null) + Generators.ClockStyle.entries, Generators.ClockStyle.entries.firstOrNull { it.name == e["icons.clock"] }, { it?.label ?: "当前" }) {
                     vm.setValue("icons.clock", it?.name)
                 }
                 if (e["icons.calendar"] != null || e["icons.clock"] != null) {
-                    ColorRow("Accent", e["icons.dynAccent"]) { vm.setValue("icons.dynAccent", it) }
+                    ColorRow("强调色", e["icons.dynAccent"]) { vm.setValue("icons.dynAccent", it) }
                     Chips(IconShape.entries, IconShape.entries.firstOrNull { it.name == e["icons.dynShape"] } ?: IconShape.SQUIRCLE, { it.label }) {
                         vm.setValue("icons.dynShape", it.name)
                     }
@@ -353,15 +353,15 @@ fun IconsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit, onOpe
             }
         }
         item {
-            GroupCard("Extras") {
+            GroupCard("其他") {
                 val size = e["icons.size"]?.toIntOrNull()
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Icon size", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text(size?.let { "${it}dp" } ?: "Unchanged", color = MaterialTheme.colorScheme.primary)
-                    if (size != null) IconButton(onClick = { vm.setValue("icons.size", null) }) { Icon(Icons.Outlined.Close, "Reset icon size") }
+                    Text("图标大小", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(size?.let { "${it}dp" } ?: "未更改", color = MaterialTheme.colorScheme.primary)
+                    if (size != null) IconButton(onClick = { vm.setValue("icons.size", null) }) { Icon(Icons.Outlined.Close, "重置图标大小") }
                 }
                 Slider((size ?: 56).toFloat(), { vm.setValue("icons.size", it.toInt().toString()) }, valueRange = 40f..80f)
-                ColorRow("Icon label colour", e["icons.textColor"]) { vm.setValue("icons.textColor", it) }
+                ColorRow("图标标签颜色", e["icons.textColor"]) { vm.setValue("icons.textColor", it) }
             }
         }
     }
@@ -370,7 +370,7 @@ fun IconsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit, onOpe
 @Composable
 private fun MaskChooser(current: String?, onShape: (String?) -> Unit, onCustom: () -> Unit) {
     val options = listOf<String?>(null) + IconShape.entries.map { it.name } + "custom"
-    Chips(options, current, { o -> when (o) { null -> "Current"; "custom" -> "Own picture…"; else -> IconShape.valueOf(o).label } }) {
+    Chips(options, current, { o -> when (o) { null -> "当前"; "custom" -> "自选图片…"; else -> IconShape.valueOf(o).label } }) {
         if (it == "custom") onCustom() else onShape(it)
     }
 }
@@ -403,11 +403,11 @@ private fun DynamicPreview(e: Map<String, String>) {
 @Composable
 fun StatusBarPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     val e = state.edits
-    PageScaffold("Status bar", onBack, state, vm, "Battery keeps the system style; signal and Wi-Fi are drawn fresh in the style you pick.") {
+    PageScaffold("状态栏", onBack, state, vm, "电池沿用系统样式；信号和 Wi-Fi 会按你选择的样式重新绘制。") {
         item {
-            GroupCard("Signal") {
+            GroupCard("信号") {
                 StylePreviewRow(Generators.SignalStyle.entries.map { s -> s.name to { lvl: Int -> Generators.signalIcon(s, lvl, android.graphics.Color.WHITE) } })
-                Chips(listOf<Generators.SignalStyle?>(null) + Generators.SignalStyle.entries, Generators.SignalStyle.entries.firstOrNull { it.name == e["status.signal"] }, { it?.label ?: "Current" }) {
+                Chips(listOf<Generators.SignalStyle?>(null) + Generators.SignalStyle.entries, Generators.SignalStyle.entries.firstOrNull { it.name == e["status.signal"] }, { it?.label ?: "当前" }) {
                     vm.setValue("status.signal", it?.name)
                 }
             }
@@ -415,16 +415,16 @@ fun StatusBarPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
         item {
             GroupCard("Wi-Fi") {
                 StylePreviewRow(Generators.WifiStyle.entries.map { s -> s.name to { lvl: Int -> Generators.wifiIcon(s, lvl, android.graphics.Color.WHITE) } })
-                Chips(listOf<Generators.WifiStyle?>(null) + Generators.WifiStyle.entries, Generators.WifiStyle.entries.firstOrNull { it.name == e["status.wifi"] }, { it?.label ?: "Current" }) {
+                Chips(listOf<Generators.WifiStyle?>(null) + Generators.WifiStyle.entries, Generators.WifiStyle.entries.firstOrNull { it.name == e["status.wifi"] }, { it?.label ?: "当前" }) {
                     vm.setValue("status.wifi", it?.name)
                 }
             }
         }
-        item { GroupCard("In context") { ControlCenterPreview(e); PreviewNote() } }
+        item { GroupCard("实际场景") { ControlCenterPreview(e); PreviewNote() } }
         item {
-            GroupCard("Text") {
-                ColorRow("Status bar text & clock", e["sys.sbText"]) { vm.setValue("sys.sbText", it) }
-                ColorRow("Over light wallpapers", e["sys.sbTextDark"]) { vm.setValue("sys.sbTextDark", it) }
+            GroupCard("文字") {
+                ColorRow("状态栏文字与时钟", e["sys.sbText"]) { vm.setValue("sys.sbText", it) }
+                ColorRow("浅色壁纸时", e["sys.sbTextDark"]) { vm.setValue("sys.sbTextDark", it) }
             }
         }
     }
@@ -455,24 +455,24 @@ fun FingerprintPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit)
     val hasIcon = vm.edits.hasImage(FINGER_ICON_SRC)
     val hasAnim = e["finger.anim"] != null
 
-    PageScaffold("Fingerprint", onBack, state, vm, "Shown only on phones with an in-screen fingerprint sensor.") {
-        item { GroupCard("Preview") { FingerprintPreview(state, vm) } }
+    PageScaffold("指纹", onBack, state, vm, "仅在配备屏下指纹传感器的手机上显示。") {
+        item { GroupCard("预览") { FingerprintPreview(state, vm) } }
         item {
-            GroupCard("Fingerprint icon") {
+            GroupCard("指纹图标") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick = { iconPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Text(if (hasIcon) "Change picture" else "Choose picture")
+                        Text(if (hasIcon) "更换图片" else "选择图片")
                     }
-                    if (hasIcon) TextButton(onClick = vm::removeFingerIcon) { Text("Remove") }
+                    if (hasIcon) TextButton(onClick = vm::removeFingerIcon) { Text("移除") }
                 }
-                SizeSlider("Size", e[FINGER_ICON_SIZE]?.toIntOrNull() ?: DEFAULT_ICON_PCT, fod, enabled = hasIcon) { vm.setFingerIconSize(it) }
+                SizeSlider("大小", e[FINGER_ICON_SIZE]?.toIntOrNull() ?: DEFAULT_ICON_PCT, fod, enabled = hasIcon) { vm.setFingerIconSize(it) }
             }
         }
         item {
-            GroupCard("Unlock animation") {
+            GroupCard("解锁动画") {
                 Text(
-                    "A GIF, or a picture to animate, for when a finger touches the sensor. It repeats while the finger is on the sensor, " +
-                        "whichever animation style is chosen in Settings. Make it bigger than the sensor for effects that spill around it.",
+                    "可使用 GIF 或一张图片制作手指触碰传感器时的动画。无论“设置”中选择哪种动画样式，只要手指停留在传感器上，它就会循环播放。" +
+                        "想要特效溢出到传感器周围，请将其做得比传感器更大。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Chips(Generators.FingerEffect.entries, effect, { it.label }) {
@@ -480,12 +480,12 @@ fun FingerprintPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit)
                     if (hasAnim) vm.setFingerAnimOptions(effect = it)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { anim.launch("image/*") }) { Text(if (hasAnim) "Replace" else "Choose picture or GIF") }
-                    if (hasAnim) TextButton(onClick = vm::clearFingerAnimation) { Text("Remove") }
+                    FilledTonalButton(onClick = { anim.launch("image/*") }) { Text(if (hasAnim) "替换" else "选择图片或 GIF") }
+                    if (hasAnim) TextButton(onClick = vm::clearFingerAnimation) { Text("移除") }
                 }
-                SizeSlider("Size", e[FINGER_ANIM_SIZE]?.toIntOrNull() ?: DEFAULT_ANIM_PCT, fod, enabled = hasAnim, max = 600) { vm.setFingerAnimOptions(percent = it) }
+                SizeSlider("大小", e[FINGER_ANIM_SIZE]?.toIntOrNull() ?: DEFAULT_ANIM_PCT, fod, enabled = hasAnim, max = 600) { vm.setFingerAnimOptions(percent = it) }
                 ThemeFodSwitch(state, vm)
-                Text("Compression", style = MaterialTheme.typography.labelLarge)
+                Text("压缩", style = MaterialTheme.typography.labelLarge)
                 val colors = e[FINGER_ANIM_COLORS]?.toIntOrNull() ?: 256
                 Chips(app.xeditor.util.COLOR_CHOICES.map { it.first }, colors, { c -> app.xeditor.util.COLOR_CHOICES.first { it.first == c }.second }) {
                     if (hasAnim) vm.setFingerAnimOptions(colors = it)
@@ -493,7 +493,7 @@ fun FingerprintPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit)
                 if (hasAnim) {
                     val frameBytes = (1..Catalog.FINGER_FRAMES).sumOf { vm.edits.imageFile("finger.anim.$it").length() }
                     Text(
-                        "In the theme: ${formatSize(frameBytes * Catalog.fingerStyles.size)} (24 frames for each of the ${Catalog.fingerStyles.size} animation styles).",
+                        "主题内大小：${formatSize(frameBytes * Catalog.fingerStyles.size)}（${Catalog.fingerStyles.size} 种动画样式各 24 帧）。",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -512,7 +512,7 @@ private fun SizeSlider(label: String, percent: Int, fod: app.xeditor.util.Fod?, 
     val px = fod?.pictureSizeFor(v.toInt())
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Text("${v.toInt()}% of sensor" + (px?.let { " · $it px" } ?: ""), color = MaterialTheme.colorScheme.primary)
+        Text("${v.toInt()}% 的传感器大小" + (px?.let { " · $it 像素" } ?: ""), color = MaterialTheme.colorScheme.primary)
     }
     Slider(v, { v = it }, onValueChangeFinished = { onDone(v.toInt()) }, valueRange = 20f..max.toFloat(), enabled = enabled)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -526,7 +526,7 @@ private fun SizeSlider(label: String, percent: Int, fod: app.xeditor.util.Fod?, 
 
 @Composable
 fun HidePage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
-    PageScaffold("Hide elements", onBack, state, vm, "Switch off parts of the system UI. Each one comes back when you uncheck it.") {
+    PageScaffold("隐藏元素", onBack, state, vm, "关闭系统界面的部分元素。取消勾选即可恢复。") {
         item {
             GroupCard(null) {
                 Catalog.hideItems.forEach { h ->
@@ -561,20 +561,20 @@ fun FontsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                 .sortedBy { it.name.lowercase() }
         }
     }
-    PageScaffold("Fonts", onBack, state, vm) {
+    PageScaffold("字体", onBack, state, vm) {
         item {
-            GroupCard("Theme font") {
-                if (current != null) Text("The quick brown fox jumps over the lazy dog 0123456789", fontFamily = current, style = MaterialTheme.typography.titleMedium)
-                else Text("System font", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GroupCard("主题字体") {
+                if (current != null) Text("天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。0123456789", fontFamily = current, style = MaterialTheme.typography.titleMedium)
+                else Text("系统字体", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick = { picker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/octet-stream", "*/*")) }) {
-                        Text("Choose a custom .ttf font")
+                        Text("选择自定义 .ttf 字体")
                     }
-                    if (hasFont) TextButton(onClick = { vm.removeComponent("fonts") }) { Text("Remove") }
+                    if (hasFont) TextButton(onClick = { vm.removeComponent("fonts") }) { Text("移除") }
                 }
             }
         }
-        item { Text("Built-in fonts on this phone", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+        item { Text("此手机的内置字体", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
         items(systemFonts, key = { it.path }) { f ->
             val fam = remember(f) { runCatching { FontFamily(Typeface.createFromFile(f)) }.getOrNull() }
             Row(
@@ -585,7 +585,7 @@ fun FontsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                     Text(f.nameWithoutExtension, fontFamily = fam, style = MaterialTheme.typography.titleMedium)
                     Text(formatSize(f.length()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("Use", color = MaterialTheme.colorScheme.primary)
+                Text("使用", color = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -596,17 +596,17 @@ fun FontsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
 @Composable
 fun DescriptionPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     val m = state.meta
-    PageScaffold("Description", onBack, state, vm) {
+    PageScaffold("描述", onBack, state, vm) {
         item {
             GroupCard(null) {
-                OutlinedTextField(m.title, { vm.updateMeta(m.copy(title = it)) }, Modifier.fillMaxWidth(), label = { Text("Title") }, singleLine = true)
-                OutlinedTextField(m.designer, { vm.updateMeta(m.copy(designer = it)) }, Modifier.fillMaxWidth(), label = { Text("Designer") }, singleLine = true)
-                OutlinedTextField(m.author, { vm.updateMeta(m.copy(author = it)) }, Modifier.fillMaxWidth(), label = { Text("Author") }, singleLine = true)
+                OutlinedTextField(m.title, { vm.updateMeta(m.copy(title = it)) }, Modifier.fillMaxWidth(), label = { Text("标题") }, singleLine = true)
+                OutlinedTextField(m.designer, { vm.updateMeta(m.copy(designer = it)) }, Modifier.fillMaxWidth(), label = { Text("设计者") }, singleLine = true)
+                OutlinedTextField(m.author, { vm.updateMeta(m.copy(author = it)) }, Modifier.fillMaxWidth(), label = { Text("作者") }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(m.version, { vm.updateMeta(m.copy(version = it)) }, Modifier.weight(1f), label = { Text("Version") }, singleLine = true)
-                    OutlinedTextField(m.uiVersion, { vm.updateMeta(m.copy(uiVersion = it)) }, Modifier.widthIn(max = 150.dp), label = { Text("MIUI version") }, singleLine = true)
+                    OutlinedTextField(m.version, { vm.updateMeta(m.copy(version = it)) }, Modifier.weight(1f), label = { Text("版本") }, singleLine = true)
+                    OutlinedTextField(m.uiVersion, { vm.updateMeta(m.copy(uiVersion = it)) }, Modifier.widthIn(max = 150.dp), label = { Text("MIUI 版本") }, singleLine = true)
                 }
-                OutlinedTextField(m.description, { vm.updateMeta(m.copy(description = it)) }, Modifier.fillMaxWidth(), label = { Text("Description") }, minLines = 3)
+                OutlinedTextField(m.description, { vm.updateMeta(m.copy(description = it)) }, Modifier.fillMaxWidth(), label = { Text("描述") }, minLines = 3)
             }
         }
     }
@@ -614,7 +614,7 @@ fun DescriptionPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit)
 
 // ---------- preview images ----------
 
-private val PREVIEW_KINDS = listOf("cover" to "Cover", "launcher" to "Home screen", "lockscreen" to "Lock screen", "icons" to "Icons", "fonts" to "Fonts")
+private val PREVIEW_KINDS = listOf("cover" to "封面", "launcher" to "主屏幕", "lockscreen" to "锁屏", "icons" to "图标", "fonts" to "字体")
 
 @Composable
 fun PreviewPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
@@ -623,11 +623,11 @@ fun PreviewPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     val files = remember(state.revision) {
         vm.file("preview").listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }
     }
-    PageScaffold("Preview images", onBack, state, vm, "Pictures the Themes app shows for this theme.") {
+    PageScaffold("预览图片", onBack, state, vm, "主题应用为此主题显示的图片。") {
         item {
-            GroupCard("Add") {
+            GroupCard("添加") {
                 Chips(PREVIEW_KINDS.map { it.first }, kind, { k -> PREVIEW_KINDS.first { it.first == k }.second }) { kind = it }
-                FilledTonalButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Add picture") }
+                FilledTonalButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("添加图片") }
             }
         }
         items(files, key = { it.name }) { f ->
@@ -638,7 +638,7 @@ fun PreviewPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(f.nameWithoutExtension, Modifier.weight(1f))
-                IconButton(onClick = { vm.removePath("preview/${f.name}") }) { Icon(Icons.Outlined.DeleteOutline, "Remove ${f.name}") }
+                IconButton(onClick = { vm.removePath("preview/${f.name}") }) { Icon(Icons.Outlined.DeleteOutline, "移除 ${f.name}") }
             }
         }
     }
@@ -651,31 +651,31 @@ fun PresetsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var toReset by remember { mutableStateOf(setOf<String>()) }
-    PageScaffold("Presets & reset", onBack, state, vm) {
+    PageScaffold("预设与重置", onBack, state, vm) {
         item {
-            GroupCard("Presets") {
-                Text("Save the current choices under a name and use them again in another theme.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GroupCard("预设") {
+                Text("用名称保存当前选择，以便在其他主题中再次使用。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(name, { name = it }, Modifier.weight(1f), label = { Text("Preset name") }, singleLine = true)
+                    OutlinedTextField(name, { name = it }, Modifier.weight(1f), label = { Text("预设名称") }, singleLine = true)
                     Spacer(Modifier.width(8.dp))
                     FilledTonalButton(onClick = {
-                        if (name.trim() in state.presets) confirm = "A preset named “${name.trim()}” already exists. Replace it?" to { vm.savePreset(name) }
+                        if (name.trim() in state.presets) confirm = "名为“${name.trim()}”的预设已存在。要替换它吗？" to { vm.savePreset(name) }
                         else vm.savePreset(name)
-                    }) { Text("Save") }
+                    }) { Text("保存") }
                 }
-                if (state.presets.isEmpty()) Text("No presets saved yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (state.presets.isEmpty()) Text("尚未保存预设", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 state.presets.forEach { p ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(p, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        TextButton(onClick = { confirm = "Apply “$p”? This replaces every choice in the current theme." to { vm.applyPreset(p) } }) { Text("Apply") }
-                        IconButton(onClick = { confirm = "Delete the preset “$p”?" to { vm.deletePreset(p) } }) { Icon(Icons.Outlined.DeleteOutline, "Delete $p") }
+                        TextButton(onClick = { confirm = "要应用“$p”吗？这会替换当前主题中的所有选择。" to { vm.applyPreset(p) } }) { Text("应用") }
+                        IconButton(onClick = { confirm = "要删除预设“$p”吗？" to { vm.deletePreset(p) } }) { Icon(Icons.Outlined.DeleteOutline, "删除 $p") }
                     }
                 }
             }
         }
         item {
-            GroupCard("Reset edits") {
-                Text("Pick the surfaces to undo. Only edited ones can be selected.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GroupCard("重置编辑内容") {
+                Text("选择要撤销的界面项。只有已编辑的项可以选择。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 EditSurfaces.all.forEach { (label, _) ->
                     val edited = label in state.editedSurfaces
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -686,7 +686,7 @@ fun PresetsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
                 OutlinedButton(
                     onClick = { vm.resetSurfaces(toReset); toReset = emptySet() },
                     enabled = toReset.isNotEmpty(),
-                ) { Text("Reset selected") }
+                ) { Text("重置所选项") }
             }
         }
     }
@@ -694,8 +694,8 @@ fun PresetsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirm = null },
             text = { Text(text) },
-            confirmButton = { TextButton(onClick = { action(); confirm = null }) { Text("Yes") } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("No") } },
+            confirmButton = { TextButton(onClick = { action(); confirm = null }) { Text("是") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("否") } },
         )
     }
 }
@@ -704,7 +704,7 @@ fun PresetsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
 
 @Composable
 fun ComponentsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) {
-    PageScaffold("Everything in this theme", onBack, state, vm, "Parts you don't edit are kept as they are. Remove any you don't want.") {
+    PageScaffold("主题中的全部内容", onBack, state, vm, "未编辑的部分将原样保留。可移除任何不需要的部分。") {
         items(state.components, key = { it.name }) { c ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -714,7 +714,7 @@ fun ComponentsPage(state: EditorState, vm: EditorViewModel, onBack: () -> Unit) 
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = { vm.removeComponent(c.name) }) { Icon(Icons.Outlined.DeleteOutline, "Remove ${c.label}") }
+                IconButton(onClick = { vm.removeComponent(c.name) }) { Icon(Icons.Outlined.DeleteOutline, "移除 ${c.label}") }
             }
         }
     }
@@ -729,12 +729,12 @@ private fun ThemeFodSwitch(state: EditorState, vm: EditorViewModel) {
     val on = state.themeFodAnimation
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Use the theme's unlock animation", style = MaterialTheme.typography.bodyLarge)
+            Text("使用主题的解锁动画", style = MaterialTheme.typography.bodyLarge)
             Text(
                 when (on) {
-                    null -> "Needs Shizuku to read and change this system setting."
-                    true -> "On. Turn off to go back to the animation chosen in Settings."
-                    false -> "Off: HyperOS plays the animation chosen in Settings instead. Experimental on HyperOS 3 — it may still ignore theme animations."
+                    null -> "需要 Shizuku 读取并更改此系统设置。"
+                    true -> "已开启。关闭后将恢复为“设置”中选择的动画。"
+                    false -> "已关闭：HyperOS 将播放“设置”中选择的动画。此功能在 HyperOS 3 上属于实验性功能——系统仍可能忽略主题动画。"
                 },
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
