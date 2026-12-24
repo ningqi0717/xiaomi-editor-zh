@@ -27,9 +27,9 @@ fun ShizukuCard(status: ShizukuShell.Status, why: String, onRequest: () -> Unit)
                         Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${ShizukuShell.PACKAGE}"))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
-                }) { Text("Get Shizuku") }
-                ShizukuShell.Status.NOT_RUNNING -> FilledTonalButton(onClick = { ShizukuShell.openShizukuApp(ctx) }) { Text("Open Shizuku") }
-                ShizukuShell.Status.NO_PERMISSION -> FilledTonalButton(onClick = onRequest) { Text("Allow") }
+                }) { Text("获取 Shizuku") }
+                ShizukuShell.Status.NOT_RUNNING -> FilledTonalButton(onClick = { ShizukuShell.openShizukuApp(ctx) }) { Text("打开 Shizuku") }
+                ShizukuShell.Status.NO_PERMISSION -> FilledTonalButton(onClick = onRequest) { Text("允许") }
                 ShizukuShell.Status.READY -> Unit
             }
         }

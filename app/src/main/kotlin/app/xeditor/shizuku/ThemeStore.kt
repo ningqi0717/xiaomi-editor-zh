@@ -64,7 +64,7 @@ object ThemeStore {
         return all.filter { (it.optJSONArray("parentResources")?.length() ?: 0) == 0 }.map { o ->
             Installed(
                 id = o.getString("localId"),
-                title = en(o, "titles").ifEmpty { "Untitled" },
+                title = en(o, "titles").ifEmpty { "未命名" },
                 designer = en(o, "designers"),
                 parts = parts(o),
                 ours = o.optJSONObject("extraMeta")?.optString("installedBy") == INSTALLED_BY,
@@ -161,7 +161,7 @@ object ThemeStore {
                     else -> (CODE_FOR[n] ?: n) to e
                 }
             }
-            if (parts.isEmpty()) error("There's nothing in this theme to install yet")
+            if (parts.isEmpty()) error("这个主题中还没有可安装的内容")
 
             for ((code, e) in parts) {
                 val id = UUID.randomUUID().toString()
@@ -195,7 +195,7 @@ object ThemeStore {
 
     /** Removes a theme this app installed, with all its parts. */
     fun uninstall(theme: Installed) {
-        if (!theme.ours) error("Only themes installed by Xiaomi Editor can be removed here")
+        if (!theme.ours) error("只能在此移除由小米编辑器安装的主题")
         val cmds = theme.parts.flatMap { p ->
             listOf("rm -f ${ShizukuShell.q("$ROOT/content/${p.code}/${p.id}.mrc")}", "rm -f ${ShizukuShell.q("$ROOT/meta/${p.code}/${p.id}.mrm")}")
         } + listOf(

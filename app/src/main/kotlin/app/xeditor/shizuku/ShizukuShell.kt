@@ -12,10 +12,10 @@ import java.io.ByteArrayOutputStream
  */
 object ShizukuShell {
     enum class Status(val label: String) {
-        NOT_INSTALLED("Shizuku is not installed"),
-        NOT_RUNNING("Shizuku is installed but not running"),
-        NO_PERMISSION("Shizuku is running — allow Xiaomi Editor to use it"),
-        READY("Connected to Shizuku"),
+        NOT_INSTALLED("未安装 Shizuku"),
+        NOT_RUNNING("已安装 Shizuku，但尚未运行"),
+        NO_PERMISSION("Shizuku 正在运行——请允许小米编辑器使用"),
+        READY("已连接到 Shizuku"),
     }
 
     const val PACKAGE = "moe.shizuku.privileged.api"
@@ -83,7 +83,7 @@ object ShizukuShell {
         check(command, stdin?.let { java.io.ByteArrayInputStream(it) })
 
     fun check(command: String, stdin: java.io.InputStream?): Result =
-        run(command, stdin).also { if (!it.ok) error(it.err.ifBlank { "Command failed: $command" }.trim()) }
+        run(command, stdin).also { if (!it.ok) error(it.err.ifBlank { "命令执行失败：$command" }.trim()) }
 
     fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
 }

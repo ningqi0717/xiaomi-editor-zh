@@ -107,8 +107,8 @@ object Keeper {
     private fun notifyReapply(ctx: Context, intent: Intent) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Theme keeper", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Re-applies your custom theme after the system resets it"
+            NotificationChannel(CHANNEL, "主题守护", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "系统重置后，重新应用你的自定义主题"
             }
         )
         val pi = PendingIntent.getActivity(
@@ -116,8 +116,8 @@ object Keeper {
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_keeper)
-            .setContentTitle("Re-apply ${themeName(ctx) ?: "your theme"}")
-            .setContentText("Tap if HyperOS reset your theme — then apply it again from My themes")
+            .setContentTitle("重新应用 ${themeName(ctx) ?: "你的主题"}")
+            .setContentText("如果 HyperOS 重置了你的主题，请点按此处，再到“我的主题”中重新应用")
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()

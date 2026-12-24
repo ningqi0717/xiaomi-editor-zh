@@ -11,24 +11,24 @@ import androidx.core.app.NotificationManagerCompat
 
 enum class SetupStep(val title: String, val why: String) {
     NOTIFICATIONS(
-        "Notifications",
-        "Lets the keeper post a tap-to-re-apply notice when it can't open the theme manager itself.",
+        "通知",
+        "当守护无法自行打开主题管理器时，允许其发送点按即可重新应用的通知。",
     ),
     BATTERY(
-        "Battery optimization",
-        "Turn it off so the system doesn't stop the keeper before it re-applies your theme.",
+        "电池优化",
+        "请关闭电池优化，以免系统在守护重新应用主题前将其停止。",
     ),
     OVERLAY(
-        "Display over other apps",
-        "Lets the keeper open the theme manager straight after boot.",
+        "显示在其他应用上层",
+        "允许守护在开机后直接打开主题管理器。",
     ),
     MIUI_POPUP(
-        "Pop-up windows in background",
-        "The MIUI/HyperOS switch under Other permissions. It's needed on top of the one above.",
+        "后台弹出界面",
+        "这是“其他权限”中的 MIUI/HyperOS 开关，需要在上面的权限之外另行开启。",
     ),
     AUTOSTART(
-        "Autostart",
-        "Without it, HyperOS never tells the keeper that the phone finished booting.",
+        "自启动",
+        "不开启此权限，HyperOS 不会通知守护手机已完成启动。",
     ),
 }
 

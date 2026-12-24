@@ -59,7 +59,7 @@ object ThemeApplier {
         }
         if (context.packageManager.resolveActivity(viewIntent, 0) != null) {
             context.startActivity(
-                Intent.createChooser(viewIntent, "Apply theme").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Intent.createChooser(viewIntent, "应用主题").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
             return ApplyResult.Launched("chooser", published)
         }
